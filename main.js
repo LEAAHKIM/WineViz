@@ -16,7 +16,7 @@ function pearsonCorrelation(x,y) {
   }
   const denominator = Math.sqrt(denominatorX * denominatorY);
   if(denominator === 0) return 0;
-  return numerator / denominator;
+  return (numerator / denominator).toFixed(3);
 }
 
 async function main() {
@@ -37,19 +37,24 @@ async function main() {
     }
   });
 
-  //get the 11 attributes 
-  const attributes = Object.keys(data[0]).filter(k => k !== "quality" && k !== "type");
-  const correlationData = [];
-  for(const [type, rows] of d3.group(data, d => d.type)) {
-    for(const attr of attributes) {
-      correlationData.push({
-        attribute: attr,
-        type: type,
-        correlation: pearsonCorrelation(rows.map(d => d[attr]), rows.map(d => d.quality))
-    });
+  //get the 11 attributes & calculate correlation coefficients
+  const attributes = redWines.columns.filter(d => d !== "quality");
+  // console.log(attributes);
+
+  const correlationCoeffs = [];
+
+  for(let [type, rows] of d3.group(data, d => d.type)) { //red or white
+    // console.log(rows);
+    for(let attr of attributes) {
+      correlationCoeffs.push({
+      type,
+      attribute: attr,
+      coefficient: pearsonCorrelation(rows.map(d => d[attr]), rows.map(d => d.quality))
+      });
     }
   }
-  console.log(correlationData);
+  //  console.log(correlationCoeffs);
+
   // for visualization #1 ; correlation coefficients per attr.
   const margin = {top: 30, right: 20, bottom: 30, left: 60};
   const width = 600 - margin.left - margin.right;
