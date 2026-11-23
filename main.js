@@ -16,7 +16,7 @@ function pearsonCorrelation(x,y) {
   }
   const denominator = Math.sqrt(denominatorX * denominatorY);
   if(denominator === 0) return 0;
-  return (numerator / denominator).toFixed(3);
+  return numerator / denominator;
 }
 
 async function main() {
@@ -56,7 +56,7 @@ async function main() {
   //  console.log(correlationCoeffs);
 
   // for visualization #1 ; correlation coefficients per attr.
-  const margin = {top: 30, right: 20, bottom: 30, left: 60};
+  const margin = {top: 50, right: 20, bottom: 60, left: 160};
   const width = 600 - margin.left - margin.right;
   const height = 600 - margin.top - margin.bottom;
   const viz1 = d3.select("#viz1").append("svg")
@@ -64,8 +64,68 @@ async function main() {
     .append("g")
     .attr("transform", `translate(${margin.left},${margin.top})`);
   
+  const x = d3.scaleLinear()
+    .domain([-1, 1])
+    .range([0, width]);
+
   const y = d3.scaleBand()
-    .domain()
+    .domain(attributes)
+    .range([0, height])
+    .padding(0.2);
+
+  const ySubgroup = d3.scaleBand()
+    .domain(["Red", "White"])
+    .range([0, y.bandwidth()])
+    .padding(0.1);
+
+  const color = d3.scaleOrdinal()
+    .domain(["Red", "White"])
+    .range(["darkred", "gold"]);
+  
+  // x axis
+  viz1.append("g")
+    .attr("transform", `translate(0, ${height})`)
+    .call(d3.axisBottom(x).ticks(7));
+
+  // y axis
+  viz1.append("g")
+    .call(d3.axisLeft(y));
+
+  // zero line
+  viz1.append("line")
+    .attr("x1", x(0))
+    .attr("x2", x(0))
+    .attr("y1", 0)
+    .attr("y2", height)
+    .attr("stroke", "black")
+    .attr("stroke-width", 1);
+
+  // each bar
+  viz1.selectAll(".correlation-bar")
+    .data(correlationCoeffs)
+    .join("rect")
+    .attr("class", "correlation-bar")
+    .attr("x", d => x(Math.min(0, d.coefficient)))
+    .attr("y", d => y(d.attribute) + ySubgroup(d.type))
+    .attr("width", d => Math.abs(x(d.coefficient) - x(0)))
+    .attr("height", ySubgroup.bandwidth())
+    .attr("fill", d => color(d.type));
+
+  // labels and title
+  viz1.append("text")
+    .attr("x", width/2)
+    .attr("y", height+45)
+    .attr("text-anchor", "middle")
+    .text("Pearson Correlation with Wine Quality");
+
+  viz1.append("text")
+    .attr("x", width/2)
+    .attr("y", -20)
+    .attr("text-anchor", "middle")
+    .attr("font-size", "18px")
+    .attr("font-weight", "bold")
+    .text("Overview of Wine Chemistry and Quality");
+
 }
 
 main();
