@@ -53,19 +53,18 @@ async function main() {
       });
     }
   }
-  //  console.log(correlationCoeffs);
 
   // for visualization #1 ; correlation coefficients per attr.
-  const margin = {top: 50, right: 20, bottom: 60, left: 160};
-  const width = 600 - margin.left - margin.right;
-  const height = 600 - margin.top - margin.bottom;
+  const margin = {top: 50, right: 20, bottom: 60, left: 95};
+  const width = 700 - margin.left - margin.right;
+  const height = 420 - margin.top - margin.bottom;
   const viz1 = d3.select("#viz1").append("svg")
-    .attr("viewBox", [0,0, 600, 600])
+    .attr("viewBox", [0,0, 700, 450])
     .append("g")
     .attr("transform", `translate(${margin.left},${margin.top})`);
   
   const x = d3.scaleLinear()
-    .domain([-1, 1])
+    .domain([-0.6, 0.6])
     .range([0, width]);
 
   const y = d3.scaleBand()
