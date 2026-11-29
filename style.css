@@ -20,21 +20,56 @@ h1, h2, h3, h4, h5, h6, b, strong {
   width: 300px;
 }
 
-.information-section p {
+.information-section [data-step] {
   display: flex;
-  align-items: center;
-  text-align: center;
+  margin: 0 0 3rem;
+  justify-content: flex-start;
   opacity: 0;
   transform: translateY(20px);
   transition: opacity 0.6s, transform 0.6s;
-  padding: 0 1.5rem 10vh; 
+  text-align: center;
+}
+.information-section [data-step][data-visible] { opacity: 1; transform: none; }
+
+.information-section img {
+  display: block;
+  max-width: 100%;
+  max-height: 50vh;
+  width: 4rem;
+  height: auto;
+  margin: 0 auto;
+}
+.information-section figcaption {
+  font-size: 1rem;
+  opacity: 0.7;
+  text-align: center;
+  margin-top: 0.5rem;
 }
 
-.information-section p.is-visible {   
-  opacity: 1;
-  transform: none;
+.information-section [data-layout="side"] {
+  display: grid;
+  grid-template-columns: 1fr 180px;   
+  gap: 2rem;
+  align-items: center;
+  text-align: left;
 }
 
-section[data-viz] { 
-  min-height: 150vh; 
+.information-section [data-layout="side"] figure {
+  margin: 0;
+  justify-self: end;                  
+}
+
+.information-section [data-layout="side"] img {
+  width: 80%;
+  max-width: 180px;
+  height: auto;
+}
+
+@media (max-width: 700px) {
+  .information-section [data-layout="side"] {
+    grid-template-columns: 1fr;
+  }
+  .information-section [data-layout="side"] figure {
+    justify-self: center;
+  }
 }

@@ -24,10 +24,10 @@ const vizScroller = scrollama();
 const charts = {};
 
 introScroller
-  .setup({ step: ".information-section [data-step]", offset: 0.75})
-  .onStepEnter(({ element }) => element.classList.add("is-visible"))
+  .setup({ step: ".information-section [data-step]", offset: 0.85 })
+  .onStepEnter(({ element }) => element.dataset.visible = "true")
   .onStepExit(({ element, direction }) => {
-    if (direction === "up") element.classList.remove("is-visible");
+    if (direction === "up") delete element.dataset.visible;
   });
 
 vizScroller
