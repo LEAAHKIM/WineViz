@@ -1,4 +1,3 @@
-
 function pearsonCorrelation(x,y) {
   const n = x.length;
   const meanX = x.reduce((sum, val) => sum + val, 0) / n;
@@ -18,6 +17,38 @@ function pearsonCorrelation(x,y) {
   if(denominator === 0) return 0;
   return numerator / denominator;
 }
+
+/* - - - - - - - - - - - - scrollama - - - - - - - - - - - - */
+const introScroller = scrollama();
+const vizScroller = scrollama();
+const charts = {};
+
+introScroller
+  .setup({ step: ".information-section [data-step]", offset: 0.75})
+  .onStepEnter(({ element }) => element.classList.add("is-visible"))
+  .onStepExit(({ element, direction }) => {
+    if (direction === "up") element.classList.remove("is-visible");
+  });
+
+vizScroller
+  .setup({ step: "section[data-viz]", offset: 0.5 })    
+  .onStepEnter(({ element }) => charts[element.dataset.viz]?.show())
+  .onStepExit(({ element }) => charts[element.dataset.viz]?.hide());
+window.addEventListener("resize", () => {
+  introScroller.resize();
+  vizScroller.resize();
+});
+
+function handleStepEnter({element, index, direction}) {
+  document.querySelectorAll(".step").forEach(s => s.classList.remove("is-active"));
+  element.classList.add("is-active");
+  updateGraphic(element.dataset.step, direction);
+}
+function updateGraphic(stepName) {
+  console.log(`entered ${stepName}`);
+  d3.selectAll(".chart").style("opacity", 0).style("pointer-events", "none");
+}
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 async function main() {
   //loading datasets 

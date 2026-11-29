@@ -15,32 +15,26 @@
     <h1>What yields <i>good</i> wine?</h1>
     <h3>COMS BC3122 | Diana Yoo, Leah Kim</h3>
     <img id="wine_landing" src="public/wine_set.png" alt="">
-    <p>Wine is often described by 5 fundamental characteristics: <b>sweetness, acidity, tannin, alcohol, and body.</b></p>
-    <p>But, wine is much more sophisticated than just 5 qualities. </p>
-    <!-- <h3>For our final project, we aim to visualize the following curiosities:</h3>
-      <ol>
-        <li>Is there a correlation between physiochemical properties of wine and expert evaluated scores? 
-            Which attributes have the strongest positive/negative relationships?</li>
-        <li>If correlation could be found, would there be a meaningful difference of correlation 
-            depending on red and white wine?</li>
-        <li>Do high quality wines form a distinct cluster?</li>
-        <li>Do combinations matter more than single attributes? Could there be sub-factors that work together to yield what experts call ‘good’ wine?</li>
-      </ol> -->
   </div>
-  <div class="context_section">
-    <h3>There are 11 essential physiochemical properties of wine used to evaluate its quality, provided by the <a href="UC Irvine Wine Quality">UC Irvine Wine Quality dataset</a> (typically for machine learning research).</h3>
+  
+  <div class="information-section">
+      <p data-step="info1">Generally, we know wine to be fermented grape juice.</p>
+      <p data-step="info2">But, wine is more sophisticated than this.</p>
+      <p data-step="info3">Yeast ferments the sugar in grape juice to yield a liquid of water, alcohol, sugars, and acids.</p>
+      <p data-step="info4">This composition builds the five core characteristics of wine that tasters focus on: sweetness, acidity, tannin, alcohol, and body-- ones that make you go “wow” with one sip, while your friend may spit it back out.</p>
+      <p data-step="info5">Chemistry aims to measure this subjective quality of wine. In this project, 11 lab measurements describe over 6,000 wines, each scored by at least three expert tasters. </p>
   </div>
 
   <!-- Viz 1: Correlation coefficients -->
-   <div class="visualization_section">
+  <section class="viz-section" data-viz="correlation">
     <h2>How Does Wine Chemistry Relate to Quality?</h2>
     <p>
       We first begin by examining the Pearson correlation coefficients between each chemical attribute and expert-assigned wine quality scores.
     </p>
-    <div id="viz1"></div>
-   </div>
+  </section>
   
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://unpkg.com/scrollama"></script>
   <script src="main.js"></script>
 </body>
 </html>

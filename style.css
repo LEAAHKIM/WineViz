@@ -7,14 +7,34 @@ h1, h2, h3, h4, h5, h6, b, strong {
   font-weight: 400;
 }
 
-.hero_section {
+.hero_section, .information-section {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  font-size: 1.7rem;
   height: 100vh;
 }
 
 #wine_landing {
   width: 300px;
+}
+
+.information-section p {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s, transform 0.6s;
+  padding: 0 1.5rem 10vh; 
+}
+
+.information-section p.is-visible {   
+  opacity: 1;
+  transform: none;
+}
+
+section[data-viz] { 
+  min-height: 150vh; 
 }
