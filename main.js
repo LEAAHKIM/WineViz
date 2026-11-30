@@ -158,4 +158,39 @@ async function main() {
 
 }
 
+const tooltip = document.querySelector("#tooltip");
+const characteristics = document.querySelector("#wine-characteristics");
+
+function showTooltip(el) {
+  tooltip.textContent = el.dataset.description;
+  tooltip.dataset.visible = "true";
+
+  const r = el.getBoundingClientRect();
+  const t = tooltip.getBoundingClientRect();
+
+  let left = r.left + r.width / 2 - t.width / 2;
+  left = Math.max(8, Math.min(left, window.innerWidth - t.width - 8));
+
+  let top = r.top - t.height - 10;
+  if (top < 8) top = r.bottom + 10;
+
+  tooltip.style.transform = `translate(${left}px, ${top}px)`;
+}
+
+function hideTooltip() {
+  delete tooltip.dataset.visible;
+}
+
+characteristics.addEventListener("mouseover", e => {
+  const el = e.target.closest("[data-description]");
+  if (el) showTooltip(el);
+});
+characteristics.addEventListener("mouseout", e => {
+  if (!e.relatedTarget || !e.relatedTarget.closest("[data-description]")) hideTooltip();
+});
+
+characteristics.addEventListener("focusin", e => showTooltip(e.target.closest("[data-description]")));
+characteristics.addEventListener("focusout", hideTooltip);
+window.addEventListener("scroll", hideTooltip, { passive: true });
+
 main();

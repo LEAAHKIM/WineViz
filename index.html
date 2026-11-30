@@ -30,36 +30,32 @@
       <div data-step="info4">
         <p>This composition builds the five core characteristics of wine that tasters focus on...</p>
         <div id="wine-characteristics">
-          <div id="sweetness">
+          <div id="sweetness" tabindex="0" data-description="Sweetness results from residual sugar that wasn't converted into alcohol during the winemaking process. A 'dry wine' describes wine with very little sweetness.">
             <img src="public/sweetness.png" alt="">
             <p>sweetness</p>
           </div>
-          <div id="acidity">
+          <div id="acidity" tabindex="0" data-description="Acidity makes a wine taste tart, sour, sharp, or zesty, like tasting on a lemon. Lower acidity makes wine taste more rich & round, while higher acidity tastes lighter.">
             <img src="public/acidity.png" alt="">
             <p>acidity</p>
           </div>
-          <div id="tannin">
+          <div id="tannin" tabindex="0" data-description="Tannin makes a wine taste more astringent, bitter, and/or dry. They occur naturally from grape skins.">
             <img src="public/tannin.png" alt="">
             <p>tannin</p>
           </div>
-          <div id="alcohol">
+          <div id="alcohol" tabindex="0" data-description="Alcohol brings upon a warming sensation in the throat. Wines usually have 10-13% alcohol content, but may range from 5.5% to 20%.">
             <img src="public/alcohol.png" alt="">
             <p>alcohol</p>
           </div>
-          <div id="body">
+          <div id="body" tabindex="0" data-description="Wines are typically described as being light, full, or medium bodied, based on the previous 4 characteristics. Light bodied wines taste more acidic, with lower levels of the other 4 characteristics, while full bodied wines describe the opposite.">
             <img src="public/body.png" alt="">
             <p>body</p>
           </div>
         </div>
-        <p>ones that make you go “wow” with one sip, while your friend may spit it back out.</p>
+        <p>...ones that make you go “wow” with one sip, while your friend may spit it back out.</p>
       </div>
-      <div data-step="info5" data-layout="side">
-        <p>
-          Chemistry aims to measure this subjective quality of wine. In this project, 11 lab measurements describe over 6,000 wines, each scored by at least three expert tasters.
-        </p>
-        <figure>
-          <img src="public/chem_1.png" alt="">
-        </figure>
+      <div data-step="info5">
+        <p>Chemistry aims to measure this subjective quality of wine.</p>
+        <p>In this project, 11 lab measurements describe over 6,000 wines, each scored by at least three expert tasters.</p>
       </div>
   </div>
 
@@ -70,7 +66,7 @@
       We first begin by examining the Pearson correlation coefficients between each chemical attribute and expert-assigned wine quality scores.
     </p>
   </section>
-  
+  <div id="tooltip" role="tooltip"></div>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="https://unpkg.com/scrollama"></script>
   <script src="main.js"></script>
