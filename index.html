@@ -61,10 +61,13 @@
 
   <!-- Viz 1: Correlation coefficients -->
   <section class="viz-section" data-viz="correlation">
-    <h2>How Does Wine Chemistry Relate to Quality?</h2>
-    <p>
-      We first begin by examining the Pearson correlation coefficients between each chemical attribute and expert-assigned wine quality scores.
-    </p>
+    <div id="viz1-text">
+      <h2>How Does Wine Chemistry Relate to Quality?</h2>
+      <p>We first begin by examining the Pearson correlation coefficients between each chemical attribute and expert-assigned wine quality scores.</p>
+    </div>
+    <div id="correlation-graphic">
+      <div id="viz1"></div>
+    </div>
   </section>
   <div id="tooltip" role="tooltip"></div>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>

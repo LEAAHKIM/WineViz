@@ -156,6 +156,7 @@ async function main() {
     .attr("font-weight", "bold")
     .text("Overview of Wine Chemistry and Quality");
 
+  charts.correlation = drawCorrelationChart("#viz1", correlationCoeffs, attributes);
 }
 
 const tooltip = document.querySelector("#tooltip");
