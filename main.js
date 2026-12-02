@@ -18,6 +18,8 @@ function pearsonCorrelation(x,y) {
   return numerator / denominator;
 }
 /* - - - - - - - - - - - - scrollama - - - - - - - - - - - - */
+// https://github.com/russellsamora/scrollama
+
 const introScroller = scrollama();
 const mapScroller = scrollama();
 const vizScroller = scrollama();
@@ -55,7 +57,7 @@ async function main() {
   const whiteWines = await d3.dsv(";", "data/winequality-white.csv")
   const redWines = await d3.dsv(";", "data/winequality-red.csv");
 
-  //combining the datasets
+  //combining the wine datasets
   const data = [
     ...redWines.map(d => ({...d, type: "Red"})),
     ...whiteWines.map(d => ({...d, type: "White"}))
@@ -132,8 +134,7 @@ async function main() {
   redraw();
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-
-  //get the 11 attributes & calculate correlation coefficients
+  // for visualization #1 get the 11 attributes & calculate correlation coefficients
   const attributes = redWines.columns.filter(d => d !== "quality");
   const correlationCoeffs = [];
 
@@ -148,7 +149,6 @@ async function main() {
     }
   }
 
-  // for visualization #1 ; correlation coefficients per attr.
   const margin = {top: 50, right: 20, bottom: 60, left: 95};
   const width = 700 - margin.left - margin.right;
   const height = 420 - margin.top - margin.bottom;
@@ -223,7 +223,6 @@ async function main() {
 }
 
 /* - - - - - - - - - - - - tool tip - - - - - - - - - - - - */
-
 const tooltip = document.querySelector("#tooltip");
 const characteristics = document.querySelector("#wine-characteristics");
 

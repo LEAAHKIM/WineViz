@@ -148,6 +148,10 @@ html[data-js] #wine-characteristics > div {
   padding: 0 8%;
 }
 
+.map-step:last-child {
+  min-height: 150vh;
+}
+
 .map-step p {
   margin: 0;
   font-size: 1.3rem;
