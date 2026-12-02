@@ -68,6 +68,24 @@ async function main() {
     }
   });
 
+  const mapWidth = window.innerWidth;
+  const mapHeight = window.innerHeight;
+  const svg = d3.select("#world-map")
+    .append("svg")
+    .attr("viewBox", [0, 0, mapWidth, mapHeight]);
+
+  const projection = d3.geoNaturalEarth1()
+    .fitSize([mapWidth, mapHeight], {type: "Sphere"});
+
+  const path = d3.geoPath(projection);
+  const worldMap = await d3.json("data/world_map.json");
+
+  svg.selectAll(".country")
+    .data(worldMap.features)
+    .join("path")
+    .attr("class", "country")
+    .attr("d", path);
+
   //get the 11 attributes & calculate correlation coefficients
   const attributes = redWines.columns.filter(d => d !== "quality");
   // console.log(attributes);
