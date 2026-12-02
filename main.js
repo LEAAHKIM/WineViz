@@ -17,9 +17,9 @@ function pearsonCorrelation(x,y) {
   if(denominator === 0) return 0;
   return numerator / denominator;
 }
-
 /* - - - - - - - - - - - - scrollama - - - - - - - - - - - - */
 const introScroller = scrollama();
+const mapScroller = scrollama();
 const vizScroller = scrollama();
 const charts = {};
 
@@ -27,13 +27,13 @@ introScroller
   .setup({ step: ".information-section [data-step]", offset: 0.85 })
   .onStepEnter(({ element }) => element.dataset.visible = "true")
   .onStepExit(({ element, direction }) => {
-    if (direction === "up") delete element.dataset.visible;
-  });
-
+    if (direction === "up") element.dataset.visible = "false";
+});
 vizScroller
   .setup({ step: "section[data-viz]", offset: 0.5 })    
   .onStepEnter(({ element }) => charts[element.dataset.viz]?.show())
-  .onStepExit(({ element }) => charts[element.dataset.viz]?.hide());
+  .onStepExit(({ element }) => charts[element.dataset.viz]?.hide()
+);
 window.addEventListener("resize", () => {
   introScroller.resize();
   vizScroller.resize();
@@ -68,32 +68,73 @@ async function main() {
     }
   });
 
+/* - - - - - - - - - - - - map section - - - - - - - - - - - - */
   const mapWidth = window.innerWidth;
   const mapHeight = window.innerHeight;
+
   const svg = d3.select("#world-map")
     .append("svg")
     .attr("viewBox", [0, 0, mapWidth, mapHeight]);
 
+  // globe view
   const projection = d3.geoOrthographic()
-    .scale(300)
+    .scale(Math.min(mapWidth, mapHeight) * 0.4)
     .translate([mapWidth / 2, mapHeight / 2])
-    .rotate([0, 0])
+    .rotate([0, -20])
     .clipAngle(90);
-
   const path = d3.geoPath(projection);
+
   //data source: https://geojson-maps.kyd.au/
   const worldMap = await d3.json("data/world_map.json");
 
-  svg.selectAll(".country")
+  const countries = svg.selectAll(".country")
     .data(worldMap.features)
     .join("path")
-    .attr("class", "country")
+    .attr("class", d => {
+      return d.properties.ADMIN === "Portugal" ? "country portugal" : "country"
+    })
     .attr("d", path);
+  
+  function redraw() {  // needed for user scrolling through multiple map views 
+    countries.attr("d", path);
+  }
+
+  const maps = { //use google maps for lat/lon coordinates 
+    world: {rotate: [0,-20], scale: Math.min(mapWidth, mapHeight) * 0.5},
+    europe: {rotate: [10, -50], scale: Math.min(mapWidth, mapHeight) * 1},
+    portugal: {rotate: [9,-41], scale: Math.min(mapWidth, mapHeight) * 6},
+    vinho: {rotate: [9, -41], scale: Math.min(mapWidth, mapHeight) * 14}
+  };
+
+  function moveMapView(step)
+  {
+    const view = maps[step];
+    svg.transition()
+      .duration(1800)
+      .ease(d3.easeCubicInOut)
+      .tween("projection", () => {
+        const startRotation = projection.rotate();
+        const startScale = projection.scale();
+        const rotate = d3.interpolate(startRotation, view.rotate);
+        const scale = d3.interpolate(startScale, view.scale);
+        return t => {
+          projection.rotate(rotate(t)).scale(scale(t));
+          redraw();
+        };
+      });
+  }
+  mapScroller
+    .setup({step: ".map-step", offset: 0.6, progress: false})
+    .onStepEnter(({element}) => {
+      const step = element.dataset.step;
+      moveMapView(step);
+    })
+  redraw();
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
 
   //get the 11 attributes & calculate correlation coefficients
   const attributes = redWines.columns.filter(d => d !== "quality");
-  // console.log(attributes);
-
   const correlationCoeffs = [];
 
   for(let [type, rows] of d3.group(data, d => d.type)) { //red or white
@@ -181,6 +222,8 @@ async function main() {
   charts.correlation = drawCorrelationChart("#viz1", correlationCoeffs, attributes);
 }
 
+/* - - - - - - - - - - - - tool tip - - - - - - - - - - - - */
+
 const tooltip = document.querySelector("#tooltip");
 const characteristics = document.querySelector("#wine-characteristics");
 
@@ -215,5 +258,6 @@ characteristics.addEventListener("mouseout", e => {
 characteristics.addEventListener("focusin", e => showTooltip(e.target.closest("[data-description]")));
 characteristics.addEventListener("focusout", hideTooltip);
 window.addEventListener("scroll", hideTooltip, { passive: true });
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 main();

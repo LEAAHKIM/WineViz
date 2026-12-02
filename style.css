@@ -7,15 +7,16 @@ h1, h2, h3, h4, h5, h6, b, strong {
   font-weight: 400;
 }
 
+.hero_section {
+  height: 100vh;
+}
 .hero_section, .information-section {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   font-size: 1.7rem;
-  height: 100vh;
 }
-
 #wine_landing {
   width: 300px;
 }
@@ -44,34 +45,6 @@ h1, h2, h3, h4, h5, h6, b, strong {
   opacity: 0.7;
   text-align: center;
   margin-top: 0.5rem;
-}
-
-.information-section [data-layout="side"] {
-  display: grid;
-  grid-template-columns: 1fr 180px;   
-  gap: 2rem;
-  align-items: center;
-  text-align: left;
-}
-
-.information-section [data-layout="side"] figure {
-  margin: 0;
-  justify-self: end;                  
-}
-
-.information-section [data-layout="side"] img {
-  width: 80%;
-  max-width: 180px;
-  height: auto;
-}
-
-@media (max-width: 700px) {
-  .information-section [data-layout="side"] {
-    grid-template-columns: 1fr;
-  }
-  .information-section [data-layout="side"] figure {
-    justify-self: center;
-  }
 }
 
 #wine-characteristics {
@@ -134,18 +107,53 @@ html[data-js] #wine-characteristics > div {
   cursor: help;
 }
 
-#world-map {
-  width: 100vw;
-  height: 100vh;
-}
-
-#world-map svg {
-  width: 100%;
-  height: 100%;
-}
-
 .country {
   fill: white;
   stroke: #4A4A4A;
   stroke-width: 0.5px;
 }
+
+.map-information {
+  position: relative;
+}
+
+#world-map {
+  width: 100vw;
+  height: 100vh;
+  position: sticky;
+  z-index: 0;
+  top: 0;
+}
+
+#world-map svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.map-steps {
+   z-index: 1;
+   position: relative;
+   pointer-events: none;
+   margin-top: -100vh;
+}
+
+.map-step {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  padding: 0 8%;
+}
+
+.map-step p {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.country.portugal {
+  fill: pink;
+}
+
