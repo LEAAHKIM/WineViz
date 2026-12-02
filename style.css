@@ -142,5 +142,10 @@ html[data-js] #wine-characteristics > div {
 #world-map svg {
   width: 100%;
   height: 100%;
-  display: block;
+}
+
+.country {
+  fill: white;
+  stroke: #4A4A4A;
+  stroke-width: 0.5px;
 }

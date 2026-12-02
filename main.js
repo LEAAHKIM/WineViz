@@ -51,7 +51,7 @@ function updateGraphic(stepName) {
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 async function main() {
-  //loading datasets 
+  //data source : https://archive.ics.uci.edu/dataset/186/wine+quality
   const whiteWines = await d3.dsv(";", "data/winequality-white.csv")
   const redWines = await d3.dsv(";", "data/winequality-red.csv");
 
@@ -74,10 +74,14 @@ async function main() {
     .append("svg")
     .attr("viewBox", [0, 0, mapWidth, mapHeight]);
 
-  const projection = d3.geoNaturalEarth1()
-    .fitSize([mapWidth, mapHeight], {type: "Sphere"});
+  const projection = d3.geoOrthographic()
+    .scale(300)
+    .translate([mapWidth / 2, mapHeight / 2])
+    .rotate([0, 0])
+    .clipAngle(90);
 
   const path = d3.geoPath(projection);
+  //data source: https://geojson-maps.kyd.au/
   const worldMap = await d3.json("data/world_map.json");
 
   svg.selectAll(".country")
