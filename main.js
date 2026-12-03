@@ -26,13 +26,13 @@ const vizScroller = scrollama();
 const charts = {};
 
 introScroller
-  .setup({ step: ".information-section [data-step]", offset: 0.85 })
+  .setup({ step: ".information-section div", offset: 0.85 })
   .onStepEnter(({ element }) => element.dataset.visible = "true")
   .onStepExit(({ element, direction }) => {
     if (direction === "up") element.dataset.visible = "false";
 });
 vizScroller
-  .setup({ step: "section[data-viz]", offset: 0.5 })    
+  .setup({ step: "section [data-viz]", offset: 0.5 })    
   .onStepEnter(({ element }) => charts[element.dataset.viz]?.show())
   .onStepExit(({ element }) => charts[element.dataset.viz]?.hide()
 );
@@ -134,7 +134,7 @@ async function main() {
   redraw();
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-  // for visualization #1 get the 11 attributes & calculate correlation coefficients
+  // for viz #1: get the 11 attributes & calculate correlation coefficients
   const attributes = redWines.columns.filter(d => d !== "quality");
   const correlationCoeffs = [];
 

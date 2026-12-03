@@ -21,7 +21,7 @@ h1, h2, h3, h4, h5, h6, b, strong {
   width: 300px;
 }
 
-.information-section [data-step] {
+.information-section div {
   display: block;
   margin: 0 0 3rem;
   justify-content: flex-start;
@@ -30,7 +30,7 @@ h1, h2, h3, h4, h5, h6, b, strong {
   transition: opacity 0.6s, transform 0.6s;
   text-align: center;
 }
-.information-section [data-step][data-visible] { opacity: 1; transform: none; }
+.information-section div[data-visible] { opacity: 1; transform: none; }
 
 .information-section img {
   display: block;
@@ -77,7 +77,7 @@ html[data-js] #wine-characteristics > div {
   transition: opacity 0.5s, transform 0.5s;
 }
 
-[data-step][data-visible] #wine-characteristics > div {
+.information-section div[data-visible] #wine-characteristics > div {
   opacity: 1;
   transform: none;
 }
