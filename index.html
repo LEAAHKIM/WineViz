@@ -146,6 +146,78 @@
 
           <p id="wine-result-count"></p>
 
+          <details class="wine-methodology">
+
+            <summary>How is this calculated?</summary>
+
+            <div class="wine-methodology-content">
+
+              <h4>1. Standardizing Chemical Attributes</h4>
+              <p>
+                Chemical attributes have different measurement
+                units and scales. We standardize each attribute
+                by subtracting its mean and dividing by its
+                standard deviation.
+              </p>
+
+              <p class="formula">
+                z = (value - mean) / standard deviation
+              </p>
+
+              <h4>2. Calculating Weighted Scores</h4>
+              <p>
+                Each wine receives a composite score based on
+                the selected attributes and their assigned weights.
+                The direction of each attribute's correlation
+                with wine quality determines whether its
+                standardized value is added or subtracted.
+              </p>
+
+              <p class="formula">
+                Score = Sum(weight × direction × z)
+              </p>
+
+              <p>
+                Weights indicate relative importance within
+                this scoring formula, not the percentage of
+                chemicals physically present in wine.
+              </p>
+
+              <h4>3. Selecting Wines</h4>
+              <p>
+                Wines are ranked from highest to lowest by
+                their composite scores. We then select the
+                highest-ranked 20% for analysis.
+              </p>
+
+              <p>
+                If no chemical attributes are selected,
+                all wines of the chosen type are included.
+              </p>
+
+              <h4>4. Calculating Quality Percentages</h4>
+              <p>
+                We count the expert-assigned quality ratings
+                of the selected wines and divide each
+                category's count by the total sample size.
+              </p>
+
+              <p class="formula">
+                Percentage = (Wines in category / Sample size) × 100
+              </p>
+
+              <h4>5. Interpreting the Results</h4>
+              <p>
+                The results describe the observed distribution
+                of quality scores in the selected dataset.
+                They are not validated predictions for new
+                wines and do not establish causal relationships.
+              </p>
+
+            </div>
+
+          </details>
+
           <h4>Compared with All Wines</h4>
           <div id="quality-baseline"></div>
 

@@ -404,3 +404,55 @@ html[data-js] #wine-characteristics > div {
   }
 }
 
+
+/* Calculation explanation */
+
+.wine-methodology {
+  margin: 20px auto 30px;
+  max-width: 500px;
+  text-align: left;
+  border: 1px solid #d8d1d0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.wine-methodology summary {
+  padding: 15px 20px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: #71283e;
+  list-style-position: inside;
+}
+
+.wine-methodology summary:hover {
+  background: #f7f0f1;
+}
+
+.wine-methodology-content {
+  padding: 5px 20px 20px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.wine-methodology-content h4 {
+  font-size: 15px;
+  margin: 18px 0 6px;
+  color: #71283e;
+}
+
+.wine-methodology-content p {
+  margin: 8px 0;
+}
+
+.wine-methodology-content .formula {
+  background: #f5edef;
+  color: #71283e;
+  padding: 12px;
+  border-radius: 6px;
+  font-family: monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+
