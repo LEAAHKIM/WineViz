@@ -32,7 +32,7 @@ introScroller
     if (direction === "up") element.dataset.visible = "false";
 });
 vizScroller
-  .setup({ step: "section [data-viz]", offset: 0.5 })    
+  .setup({ step: "section[data-viz]", offset: 0.5 })    
   .onStepEnter(({ element }) => charts[element.dataset.viz]?.show())
   .onStepExit(({ element }) => charts[element.dataset.viz]?.hide()
 );
@@ -50,8 +50,570 @@ function updateGraphic(stepName) {
   console.log(`entered ${stepName}`);
   d3.selectAll(".chart").style("opacity", 0).style("pointer-events", "none");
 }
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* - - - - - - - - - - - - - - - Viz 2 - - - - - - - - - - - - - - */
+function drawWineProfile(selector, data) {
 
+  // 1. Define the attributes and quality groups
+  const priorityAttributes = [
+    "alcohol",
+    "volatile acidity",
+    "density",
+    "chlorides"
+  ];
+
+  const allAttributes = [
+    ...priorityAttributes,
+    "fixed acidity",
+    "citric acid",
+    "residual sugar",
+    "free sulfur dioxide",
+    "total sulfur dioxide",
+    "pH",
+    "sulphates"
+  ];
+
+  const qualityGroups = [
+    { name: "7–9", label: "Higher", color: "#6e213c",
+      test: q => q >= 7 },
+    { name: "5–6", label: "Medium", color: "#ad6171",
+      test: q => q >= 5 && q <= 6 },
+    { name: "3–4", label: "Lower", color: "#e6b2a4",
+      test: q => q <= 4 }
+  ];
+
+  let selectedType = "Both";
+
+  let selectedAttributes = [];
+
+  const controls = d3.select("#attribute-controls");
+
+  // 2. Calculate standardized weighted scores
+
+  function calculateResults() {
+    function distribution(rows) {
+      return qualityGroups.map(group => {
+        const count = rows.filter(
+          d => group.test(d.quality)
+        ).length;
+
+        return {
+          ...group,
+          count,
+          percentage: rows.length
+            ? count / rows.length * 100
+            : 0
+        };
+      });
+    }
+
+    const subset = selectedType === "Both"? data : data.filter(d => d.type === selectedType);
+    if (selectedAttributes.length === 0) {
+      return {
+        distribution: distribution(subset),
+        baseline: distribution(subset),
+        selectedCount: subset.length,
+        totalCount: subset.length
+      };
+    }
+
+    const stats = selectedAttributes.map(item => {
+      const attr = item.attribute;
+      const mean = d3.mean(subset, d => d[attr]);
+      const sd = d3.deviation(subset, d => d[attr]) || 1;
+
+      const r = pearsonCorrelation(
+        subset.map(d => d[attr]),
+        subset.map(d => d.quality)
+      );
+
+      return {
+        attribute: attr,
+        weight: item.weight / 100,
+        mean,
+        sd,
+        direction: r < 0 ? -1 : 1
+      };
+    });
+
+    const ranked = subset.map((wine, index) => {
+      const score = d3.sum(stats, s => {
+        const z = (wine[s.attribute] - s.mean) / s.sd;
+
+        return s.weight * s.direction * z;
+      });
+      return { wine, score, index };
+    });
+
+    ranked.sort((a, b) =>
+      d3.descending(a.score, b.score) || a.index - b.index
+    );
+
+    // Select the top 20% of observations for composite scoring
+    const topCount = Math.ceil(ranked.length * 0.20);
+    const selectedWines = ranked
+      .slice(0, topCount)
+      .map(d => d.wine);
+
+    return {
+      distribution: distribution(selectedWines),
+      baseline: distribution(subset),
+      selectedCount: selectedWines.length,
+      totalCount: subset.length
+    };
+  }
+
+  // 3. Keep weights totaling 100%
+  function updateWeight(index, value) {
+    const weights = selectedAttributes.map(d => d.weight);
+    const clamp = (v, min, max) =>
+      Math.max(min, Math.min(max, v));
+
+    const n = weights.length;
+
+    // Only one attribute
+    if (n === 1) {
+      selectedAttributes[0].weight = 100;
+      return;
+    }
+
+    // If the last slider is changed, adjust the slider immediately above it
+    if (index === n - 1) {
+      const fixedTotal = d3.sum(weights.slice(0, n - 2));
+      const newWeight = clamp(+value, 0, 100 - fixedTotal);
+      weights[index] = newWeight;
+      weights[index - 1] = 100 - fixedTotal - newWeight;
+    } else {
+      // Preserve all attributes above the changed slider
+      const fixedTotal = d3.sum(weights.slice(0, index));
+      const newWeight = clamp(+value, 0, 100 - fixedTotal);
+      let difference = newWeight - weights[index];
+      weights[index] = newWeight;
+
+      // Adjust lower attributes, starting with the next one
+      for (let i = index + 1; i < n; i++) {
+        const adjusted = clamp(
+          weights[i] - difference, 0, 100
+        );
+        difference -= weights[i] - adjusted;
+        weights[i] = adjusted;
+      }
+    }
+    // Save new weights
+    selectedAttributes.forEach((d, i) => {
+      d.weight = weights[i];
+    });
+  }
+
+  // 4. Generate dropdowns and sliders
+  function addAttribute() {
+    if (selectedAttributes.length >= 3) return;
+    const next = allAttributes.find(attr =>
+      !selectedAttributes.some(d => d.attribute === attr)
+    );
+
+    if (!next) return;
+
+    if (selectedAttributes.length === 0) {
+      selectedAttributes.push({
+        attribute: next,
+        weight: 100
+      });
+    } else {
+      let remaining = 20;
+      for (
+        let i = selectedAttributes.length - 1;
+        i >= 0 && remaining > 0;
+        i--
+      ) {
+        const taken = Math.min(
+          selectedAttributes[i].weight,
+          remaining
+        );
+        selectedAttributes[i].weight -= taken;
+        remaining -= taken;
+      }
+      selectedAttributes.push({
+        attribute: next,
+        weight: 20 - remaining
+      });
+    }
+
+    renderControls();
+    syncSliders();
+    updateVisualization();
+  }
+
+  function removeAttribute(index) {
+    if (
+      index < 0 ||
+      index >= selectedAttributes.length
+    ) return;
+    const removedWeight = selectedAttributes[index].weight;
+    selectedAttributes.splice(index, 1);
+
+    if (selectedAttributes.length > 0) {
+      const recipient = index === 0 ? 0 : index - 1;
+      selectedAttributes[recipient].weight += removedWeight;
+    }
+    renderControls();
+    syncSliders();
+    updateVisualization();
+  }
+
+  function renderControls() {
+    controls.html("");
+    selectedAttributes.forEach((item, index) => {
+
+      const wrapper = controls.append("div")
+        .attr("class", "attribute-control");
+
+      const header = wrapper.append("div")
+        .attr("class", "attribute-header");
+
+      const dropdown = header.append("select")
+        .attr("class", "attribute-select")
+        .attr("aria-label", `Attribute ${index + 1}`);
+
+      // Priority attributes at the top
+      const priorityGroup = dropdown.append("optgroup")
+        .attr("label", "Key Attributes");
+
+      priorityAttributes.forEach(attr => {
+        priorityGroup.append("option")
+          .attr("value", attr)
+          .attr("class", "key-attribute")
+          .property("disabled",
+            selectedAttributes.some(
+              (d, i) => i !== index && d.attribute === attr
+            )
+          )
+          .text("★ " + attr);
+      });
+
+      const otherGroup = dropdown.append("optgroup")
+        .attr("label", "Other Attributes");
+
+      allAttributes
+        .filter(attr => !priorityAttributes.includes(attr))
+        .forEach(attr => {
+          otherGroup.append("option")
+            .attr("value", attr)
+            .property("disabled",
+              selectedAttributes.some(
+                (d, i) => i !== index && d.attribute === attr
+              )
+            )
+            .text(attr);
+        });
+
+      dropdown.property("value", item.attribute);
+
+      dropdown.on("change", function() {
+        selectedAttributes[index].attribute = this.value;
+        renderControls();
+        updateVisualization();
+      });
+
+      // X removes the corresponding attribute
+      header.append("button")
+        .attr("type", "button")
+        .attr("class", "remove-attribute")
+        .attr("aria-label", `Remove ${item.attribute}`)
+        .text("×")
+        .on("click", () => removeAttribute(index));
+      
+
+      const weightHeader = wrapper.append("div")
+        .attr("class", "attribute-weight-header");
+
+      weightHeader.append("span")
+        .text("Relative Importance");
+
+      weightHeader.append("strong")
+        .attr("data-weight", index)
+        .text(`${item.weight}%`);
+
+      wrapper.append("input")
+        .attr("type", "range")
+        .attr("class", "weight-slider")
+        .attr("min", 0)
+        .attr("max", 100)
+        .attr("step", 1)
+        .attr("data-slider", index)
+        .attr("aria-label", `Weight of ${item.attribute}`)
+        .property("value", item.weight)
+        .on("input", function() {
+          updateWeight(index, this.value);
+          syncSliders();
+          updateVisualization();
+        });
+    });
+
+    d3.select("#add-attribute-btn")
+      .property("disabled", selectedAttributes.length >= 3);
+  }
+
+  function syncSliders() {
+    selectedAttributes.forEach((d, i) => {
+      d3.select(`[data-slider="${i}"]`)
+        .property("value", d.weight);
+
+      d3.select(`[data-weight="${i}"]`)
+        .text(`${d.weight}%`);
+    });
+    d3.select("#weight-total")
+      .text(`Total: ${d3.sum(selectedAttributes, d => d.weight)}%`);
+  }
+
+  // 5. Draw the wine glass visualization
+  const svg = d3.select(selector)
+    .append("svg")
+    .attr("viewBox", "0 0 530 385")
+    .attr("role", "img")
+    .attr("aria-label", "Distribution of wine quality scores");
+
+  const bowlPath = `
+    M 125 26
+    C 117 127, 145 207, 210 251
+    C 275 207, 303 127, 295 26
+    Z
+  `;
+
+  const defs = svg.append("defs");
+
+  defs.append("clipPath")
+    .attr("id", "quality-glass-clip")
+    .append("path")
+    .attr("d", bowlPath);
+
+  const glassGradient = defs.append("linearGradient")
+    .attr("id", "quality-glass-shine")
+    .attr("x1", "0%")
+    .attr("x2", "100%");
+
+  glassGradient.append("stop")
+    .attr("offset", "0%")
+    .attr("stop-color", "white")
+    .attr("stop-opacity", 0.28);
+
+  glassGradient.append("stop")
+    .attr("offset", "30%")
+    .attr("stop-color", "white")
+    .attr("stop-opacity", 0);
+
+  glassGradient.append("stop")
+    .attr("offset", "100%")
+    .attr("stop-color", "white")
+    .attr("stop-opacity", 0.16);
+
+  const filling = svg.append("g")
+    .attr("clip-path", "url(#quality-glass-clip)");
+
+  // Glass highlights and outline
+  svg.append("path")
+    .attr("d", bowlPath)
+    .attr("fill", "none")
+    .attr("stroke", "currentColor")
+    .attr("stroke-opacity", 0.55)
+    .attr("stroke-width", 2);
+
+  svg.append("ellipse")
+    .attr("cx", 210)
+    .attr("cy", 26)
+    .attr("rx", 85)
+    .attr("ry", 7)
+    .attr("fill", "none")
+    .attr("stroke", "currentColor")
+    .attr("stroke-opacity", 0.35);
+
+  svg.append("path")
+    .attr("d", "M210 251 V342 M157 350 Q210 340 263 350")
+    .attr("fill", "none")
+    .attr("stroke", "currentColor")
+    .attr("stroke-opacity", 0.55)
+    .attr("stroke-width", 3)
+    .attr("stroke-linecap", "round");
+
+  svg.append("path")
+    .attr("d", "M137 48 C135 115 150 174 167 194")
+    .attr("fill", "none")
+    .attr("stroke", "white")
+    .attr("stroke-opacity", 0.5)
+    .attr("stroke-width", 5)
+    .attr("stroke-linecap", "round");
+
+  const labelLayer = svg.append("g");
+
+  // Draw quality groups from top to bottom
+  function updateGlass(distribution) {
+
+    const top = 26;
+    const bottom = 251;
+    const bowlHeight = bottom - top;
+
+    let cumulative = 0;
+
+    const segments = distribution.map(d => {
+      const start = cumulative;
+      cumulative += d.percentage;
+
+      return {
+        ...d,
+        start,
+        end: cumulative,
+        centerY: top +
+          (start + d.percentage / 2) / 100 * bowlHeight
+      };
+    });
+
+    filling.selectAll(".quality-segment")
+      .data(segments, d => d.name)
+      .join("rect")
+      .attr("class", "quality-segment")
+      .attr("x", 110)
+      .attr("width", 200)
+      .attr("y", d => top + d.start / 100 * bowlHeight)
+      .attr("height", d => d.percentage / 100 * bowlHeight)
+      .attr("fill", d => d.color);
+
+    filling.selectAll(".glass-shine")
+      .data([null])
+      .join("rect")
+      .attr("class", "glass-shine")
+      .attr("x", 110)
+      .attr("y", top)
+      .attr("width", 200)
+      .attr("height", bowlHeight)
+      .attr("fill", "url(#quality-glass-shine)");
+
+    // Positions for labels, preserving top-to-bottom order
+    const labels = segments.map(d => ({...d}));
+
+    const minGap = 56;
+
+    labels.forEach((d, i) => {
+      d.labelY = i === 0
+        ? Math.max(42, d.centerY)
+        : Math.max(d.centerY, labels[i - 1].labelY + minGap);
+    });
+
+    if (labels[2].labelY > 245) {
+      const shift = labels[2].labelY - 245;
+      labels.forEach(d => d.labelY -= shift);
+    }
+
+    labelLayer.selectAll("*").remove();
+
+    labels.forEach(d => {
+      // Connector beside corresponding section
+      labelLayer.append("path")
+        .attr("d",
+          `M 298 ${d.centerY}
+           L 321 ${d.centerY}
+           L 332 ${d.labelY}`
+        )
+        .attr("fill", "none")
+        .attr("stroke", d.color)
+        .attr("stroke-width", 1.5);
+
+      labelLayer.append("text")
+        .attr("class", "wine-glass-label")
+        .attr("x", 342)
+        .attr("y", d.labelY - 4)
+        .attr("fill", d.color)
+        .text(`${d.percentage.toFixed(1)}%`);
+
+      labelLayer.append("text")
+        .attr("class", "wine-glass-score")
+        .attr("x", 342)
+        .attr("y", d.labelY + 14)
+        .attr("fill", "currentColor")
+        .text(`Scores ${d.name} (${d.label})`);
+    });
+  }
+
+  // 6. Draw the baseline bar chart
+
+  function updateBaseline(baseline) {
+    const container = d3.select("#quality-baseline");
+    container.html("");
+    const bar = container.append("div")
+      .attr("class", "baseline-bar");
+
+    baseline.forEach(d => {
+      bar.append("div")
+        .attr("class", "baseline-segment")
+        .style("width", `${d.percentage}%`)
+        .style("background", d.color)
+        .attr("title",
+          `Scores ${d.name}: ${d.percentage.toFixed(1)}%`
+        );
+    });
+
+    const legend = container.append("div")
+      .attr("class", "baseline-legend");
+
+    baseline.forEach(d => {
+      const item = legend.append("span");
+      item.append("span")
+        .attr("class", "baseline-dot")
+        .style("background", d.color);
+
+      item.append("span")
+        .text(`${d.name}: ${d.percentage.toFixed(1)}%`);
+    });
+  }
+
+  // 7. Recalculate after every interaction
+  function updateVisualization() {
+    const results = calculateResults();
+    updateGlass(results.distribution);
+    updateBaseline(results.baseline);
+    const highQuality = results.distribution.find(
+      d => d.name === "7–9"
+    );
+
+    const sampleSize = results.selectedCount;
+    const highQualityCount = highQuality.count;
+
+    d3.select("#wine-result-count")
+      .text(
+        `Sample size: ${sampleSize.toLocaleString()} wines   |   ` +
+        `High-quality wines (7–9): ` +
+        `${highQualityCount.toLocaleString()} wines`
+      );
+
+    d3.select("#wine-distribution-description")
+      .text(
+        selectedAttributes.length === 0
+          ? "Quality distribution of all wines in the selected category:"
+          : "Quality distribution among the top 20% of wines ranked using your selected attributes:"
+      );
+  }
+
+  // 8. Wine type controls
+
+  d3.selectAll("#wine-type-buttons button")
+    .on("click", function() {
+      selectedType = this.dataset.type;
+      d3.selectAll("#wine-type-buttons button")
+        .classed("active", false);
+      d3.select(this).classed("active", true);
+
+      updateVisualization();
+    });
+
+  // 9. Initialize
+
+  d3.select("#add-attribute-btn")
+    .on("click", addAttribute);
+
+  renderControls();
+  syncSliders();
+  updateVisualization();
+}
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 async function main() {
   //data source : https://archive.ics.uci.edu/dataset/186/wine+quality
   const whiteWines = await d3.dsv(";", "data/winequality-white.csv")
@@ -219,7 +781,12 @@ async function main() {
     .attr("font-weight", "bold")
     .text("Overview of Wine Chemistry and Quality");
 
-  charts.correlation = drawCorrelationChart("#viz1", correlationCoeffs, attributes);
+  // Viz 2: Interactive Wine Profile
+  drawWineProfile("#viz2", data);
+
+  /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+  
 }
 
 /* - - - - - - - - - - - - tool tip - - - - - - - - - - - - */

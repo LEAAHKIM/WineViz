@@ -161,3 +161,246 @@ html[data-js] #wine-characteristics > div {
   fill: pink;
 }
 
+
+/* VIZ 2 */
+
+#wine-profile-section {
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 80px 5%;
+}
+
+.wine-profile-intro {
+  text-align: center;
+  margin-bottom: 55px;
+}
+
+.wine-profile-intro h2 {
+  font-family: "Instrument Serif", serif;
+  font-size: clamp(38px, 5vw, 60px);
+  font-weight: normal;
+  margin-bottom: 16px;
+}
+
+.wine-profile-intro p {
+  max-width: 680px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+.wine-profile-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 60px;
+  align-items: start;
+}
+
+.wine-profile-controls {
+  padding: 28px;
+  border: 1px solid #d8d1d0;
+  border-radius: 14px;
+}
+
+.wine-profile-controls h3 {
+  margin: 0 0 15px;
+  font-size: 18px;
+}
+
+.wine-profile-help {
+  line-height: 1.6;
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+#wine-type-buttons {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 35px;
+}
+
+#wine-type-buttons button {
+  flex: 1;
+  padding: 10px;
+  font: inherit;
+  background: transparent;
+  border: 1px solid #aaa;
+  border-radius: 24px;
+  cursor: pointer;
+}
+
+#wine-type-buttons button.active {
+  color: #fff;
+  background: #71283e;
+  border-color: #71283e;
+}
+
+/* Attribute controls */
+
+.attribute-control {
+  padding: 20px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.attribute-header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.attribute-select {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #bbb;
+  background: #fff;
+  color: #222;
+  font: inherit;
+}
+
+.attribute-select option.key-attribute {
+  font-weight: bold;
+}
+
+.remove-attribute {
+  border: none;
+  background: transparent;
+  color: #8a3146;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.attribute-weight-header {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 17px;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.attribute-weight-header strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.weight-slider {
+  width: 100%;
+  accent-color: #8a3146;
+  cursor: pointer;
+}
+
+#add-attribute-btn {
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  border: 1px dashed #999;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+#add-attribute-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#weight-total {
+  text-align: right;
+  font-weight: bold;
+}
+
+/* Quality output */
+
+.wine-profile-results {
+  text-align: center;
+}
+
+.wine-profile-results h3 {
+  font-family: "Instrument Serif", serif;
+  font-size: 30px;
+  font-weight: normal;
+  margin-top: 0;
+}
+
+#viz2 {
+  width: 100%;
+  max-width: 550px;
+  margin: 0 auto;
+}
+
+#viz2 svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wine-glass-label {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.wine-glass-score {
+  font-size: 12px;
+}
+
+#wine-result-count {
+  font-size: 14px;
+  opacity: 0.8;
+  margin: 0 0 30px;
+}
+
+#quality-baseline {
+  width: 100%;
+  margin: 20px auto 0;
+}
+
+.baseline-bar {
+  display: flex;
+  overflow: hidden;
+  height: 24px;
+  border-radius: 5px;
+}
+
+.baseline-segment {
+  height: 100%;
+}
+
+.baseline-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+.baseline-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.baseline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.wine-profile-note {
+  margin-top: 25px;
+  font-size: 12px;
+  line-height: 1.6;
+  opacity: 0.7;
+}
+
+@media (max-width: 800px) {
+  .wine-profile-layout {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  #wine-profile-section {
+    padding: 50px 5%;
+  }
+}
+

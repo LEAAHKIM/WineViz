@@ -89,6 +89,77 @@
       <div id="viz1"></div>
     </div>
   </section>
+  
+  <!-- Viz 2: Interactive Wine Profile -->
+  <section class="viz-section" data-viz="wine-profile">
+    <div id="viz2-text">
+      <h2>Create Your Wine Profile</h2>
+      <p>
+        How do different combinations of chemical characteristics
+        relate to wine quality? Select up to three attributes
+        and adjust their relative importance to explore the
+        quality distribution of wines with similar profiles.
+      </p>
+    </div>
+    <div id="wine-profile-graphic">
+      <div class="wine-profile-layout">
+
+        <!-- Left: User controls -->
+        <div class="wine-profile-controls">
+
+          <h3>1. Choose Your Wine Type</h3>
+          <div id="wine-type-buttons">
+            <button type="button" data-type="Red">Red</button>
+            <button type="button" data-type="White">White</button>
+            <button type="button" data-type="Both" class="active">
+              Both
+            </button>
+          </div>
+
+          <h3>2. Select Chemical Attributes</h3>
+          <p class="wine-profile-help">
+            Each percentage represents the relative importance
+            of that chemical attribute when ranking wines.
+            It does not represent the actual amount of the
+            chemical present in wine. All weights sum to 100%.
+          </p>
+          <div id="attribute-controls"></div>
+
+          <button type="button" id="add-attribute-btn">
+            + Add Attribute
+          </button>
+
+          <p id="weight-total">Total: 100%</p>
+
+        </div>
+
+        <!-- Right: Wine glass -->
+        <div class="wine-profile-results">
+
+          <h3>Wine Quality Distribution</h3>
+
+          <p class="wine-profile-help" id="wine-distribution-description">
+            Quality distribution of all wines:
+          </p>
+
+          <div id="viz2"></div>
+
+          <p id="wine-result-count"></p>
+
+          <h4>Compared with All Wines</h4>
+          <div id="quality-baseline"></div>
+
+          <p class="wine-profile-note">
+            Percentages represent observed frequencies
+            in the dataset, not predictions for new wines.
+          </p>
+
+        </div>
+      </div>
+    </div>
+
+  </section>
+ 
   <div id="tooltip" role="tooltip"></div>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="https://unpkg.com/scrollama"></script>
