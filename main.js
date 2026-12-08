@@ -128,7 +128,7 @@ function drawWineProfile(selector, data) {
 
       return {
         attribute: attr,
-        weight: item.weight / 100,
+        weight: item.weight / 10,
         mean,
         sd,
         direction: r < 0 ? -1 : 1
@@ -162,45 +162,47 @@ function drawWineProfile(selector, data) {
     };
   }
 
-  // 3. Keep weights totaling 100%
+  // 3. Keep weights totaling 10
   function updateWeight(index, value) {
     const weights = selectedAttributes.map(d => d.weight);
+    const units = weights.map(w => Math.round(w*10));
     const clamp = (v, min, max) =>
       Math.max(min, Math.min(max, v));
 
-    const n = weights.length;
+    const n = units.length;
 
     // Only one attribute
     if (n === 1) {
-      selectedAttributes[0].weight = 100;
+      selectedAttributes[0].weight = 10;
       return;
     }
 
+    const newValue = Math.round(+value * 10);
     // If the last slider is changed, adjust the slider immediately above it
     if (index === n - 1) {
-      const fixedTotal = d3.sum(weights.slice(0, n - 2));
-      const newWeight = clamp(+value, 0, 100 - fixedTotal);
-      weights[index] = newWeight;
-      weights[index - 1] = 100 - fixedTotal - newWeight;
+      const fixedTotal = d3.sum(units.slice(0, n - 2));
+      const newUnits = clamp(newValue, 0, 100 - fixedTotal);
+      units[index] = newUnits;
+      units[index - 1] = 100 - fixedTotal - newUnits;
     } else {
       // Preserve all attributes above the changed slider
-      const fixedTotal = d3.sum(weights.slice(0, index));
-      const newWeight = clamp(+value, 0, 100 - fixedTotal);
-      let difference = newWeight - weights[index];
-      weights[index] = newWeight;
+      const fixedTotal = d3.sum(units.slice(0, index));
+      const newUnits = clamp(newValue, 0, 100 - fixedTotal);
+      let difference = newUnits - units[index];
+      units[index] = newUnits;
 
       // Adjust lower attributes, starting with the next one
       for (let i = index + 1; i < n; i++) {
         const adjusted = clamp(
-          weights[i] - difference, 0, 100
+          units[i] - difference, 0, 100
         );
-        difference -= weights[i] - adjusted;
-        weights[i] = adjusted;
+        difference -= units[i] - adjusted;
+        units[i] = adjusted;
       }
     }
     // Save new weights
     selectedAttributes.forEach((d, i) => {
-      d.weight = weights[i];
+      d.weight = units[i]/10;
     });
   }
 
@@ -216,10 +218,10 @@ function drawWineProfile(selector, data) {
     if (selectedAttributes.length === 0) {
       selectedAttributes.push({
         attribute: next,
-        weight: 100
+        weight: 10
       });
     } else {
-      let remaining = 20;
+      let remaining = 2;
       for (
         let i = selectedAttributes.length - 1;
         i >= 0 && remaining > 0;
@@ -234,7 +236,7 @@ function drawWineProfile(selector, data) {
       }
       selectedAttributes.push({
         attribute: next,
-        weight: 20 - remaining
+        weight: 2 - remaining
       });
     }
 
@@ -327,18 +329,18 @@ function drawWineProfile(selector, data) {
         .attr("class", "attribute-weight-header");
 
       weightHeader.append("span")
-        .text("Relative Importance");
+        .text("Relative Importance Score (0-10)");
 
       weightHeader.append("strong")
         .attr("data-weight", index)
-        .text(`${item.weight}%`);
+        .text(item.weight.toFixed(1));
 
       wrapper.append("input")
         .attr("type", "range")
         .attr("class", "weight-slider")
         .attr("min", 0)
-        .attr("max", 100)
-        .attr("step", 1)
+        .attr("max", 10)
+        .attr("step", 0.1)
         .attr("data-slider", index)
         .attr("aria-label", `Weight of ${item.attribute}`)
         .property("value", item.weight)
@@ -359,10 +361,10 @@ function drawWineProfile(selector, data) {
         .property("value", d.weight);
 
       d3.select(`[data-weight="${i}"]`)
-        .text(`${d.weight}%`);
+        .text(d.weight.toFixed(1));
     });
     d3.select("#weight-total")
-      .text(`Total: ${d3.sum(selectedAttributes, d => d.weight)}%`);
+      .text(`Total Importance Score: ${d3.sum(selectedAttributes, d => d.weight).toFixed(1)} / 10.0`);
   }
 
   // 5. Draw the wine glass visualization
