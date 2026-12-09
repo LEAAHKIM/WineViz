@@ -532,12 +532,19 @@ function drawWineProfile(selector, data) {
         `${highQualityCount.toLocaleString()} wines`
       );
 
+    const wineTypeLabel = {
+      Red: "red wines",
+      White: "white wines",
+      Both: "red and white wines"
+    }[selectedType];
+
+    const description = selectedAttributes.length === 0
+      ? `All ${wineTypeLabel} in the dataset`
+      : `Top 20% of ${wineTypeLabel} by selected chemical profile`;
+
     d3.select("#wine-distribution-description")
-      .text(
-        selectedAttributes.length === 0
-          ? "Quality distribution of all wines in the selected category:"
-          : "Quality distribution among the top 20% of wines ranked using your selected attributes:"
-      );
+      .text(description);
+
   }
 
   // 8. Wine type controls

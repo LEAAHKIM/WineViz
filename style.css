@@ -250,6 +250,22 @@ html[data-js] #wine-characteristics > div {
   border-color: #71283e;
 }
 
+#wine-distribution-description {
+  margin-top: 1px;
+  margin-bottom: 12px;
+  font-size: 16px;
+  opacity: 0.8;
+}
+.wine-profile-results h3 {
+  font-family: "Instrument Serif", serif;
+  font-size: 30px;
+  font-weight: normal;
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
+
+
 /* Attribute controls */
 
 .attribute-control {
