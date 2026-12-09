@@ -533,17 +533,24 @@ function drawWineProfile(selector, data) {
       );
 
     const wineTypeLabel = {
-      Red: "red wines",
-      White: "white wines",
-      Both: "red and white wines"
+      Red: "Red Wines",
+      White: "White Wines",
+      Both: "Red and White Wines"
     }[selectedType];
 
     const description = selectedAttributes.length === 0
-      ? `All ${wineTypeLabel} in the dataset`
-      : `Top 20% of ${wineTypeLabel} by selected chemical profile`;
+      ? `All ${wineTypeLabel} in the Dataset`
+      : `Top 20% of ${wineTypeLabel} by Selected Chemical Profile`;
 
     d3.select("#wine-distribution-description")
       .text(description);
+
+    d3.select("#baseline-title")
+      .text(
+        selectedType === "Both" ?
+          "Compared With All Wines" :
+          `Compared with All ${wineTypeLabel}`
+      )
 
   }
 
