@@ -396,7 +396,7 @@ function drawWineProfile(selector, data) {
     .attr("clip-path", "url(#quality-glass-clip)");
 
   svg.append("image")
-    .attr("href", "public/wine_glass.png")
+    .attr("href", "public/glass_new.png")
     .attr("x", 0)
     .attr("y", 0)
     .attr("width", 254)
@@ -613,13 +613,12 @@ async function main() {
 
   //data source: https://geojson-maps.kyd.au/
   const worldMap = await d3.json("data/world_map.json");
-
+  console.log(Object.keys(worldMap.features[0].properties));
   const countries = svg.selectAll(".country")
     .data(worldMap.features)
     .join("path")
-    .attr("class", d => {
-      return d.properties.ADMIN === "Portugal" ? "country portugal" : "country"
-    })
+    .attr("class", d =>  d.properties.admin === "Portugal" ? "country portugal" : "country")
+    .attr("data-continent", d => d.properties.continent)
     .attr("d", path);
   
   function redraw() {  // needed for user scrolling through multiple map views 
@@ -632,7 +631,7 @@ async function main() {
     portugal: {rotate: [9,-41], scale: Math.min(mapWidth, mapHeight) * 6},
     vinho: {rotate: [9, -41], scale: Math.min(mapWidth, mapHeight) * 14}
   };
-
+  
   function moveMapView(step)
   {
     const view = maps[step];
@@ -654,6 +653,7 @@ async function main() {
     .setup({step: ".map-step", offset: 0.6, progress: false})
     .onStepEnter(({element}) => {
       const step = element.dataset.step;
+      document.querySelector("#world-map").dataset.focus = step;
       moveMapView(step);
     })
   redraw();
