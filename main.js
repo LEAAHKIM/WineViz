@@ -370,87 +370,46 @@ function drawWineProfile(selector, data) {
   // 5. Draw the wine glass visualization
   const svg = d3.select(selector)
     .append("svg")
-    .attr("viewBox", "0 0 530 385")
+    .attr("viewBox", "0, 0, 550, 710")
     .attr("role", "img")
     .attr("aria-label", "Distribution of wine quality scores");
 
+  const defs = svg.append("defs");
+
   const bowlPath = `
-    M 125 26
-    C 117 127, 145 207, 210 251
-    C 275 207, 303 127, 295 26
+    M 36 23
+    Q 127 14 216 23
+    C 230 91 244 158 244 222
+    C 246 289 197 342 143 384
+    C 134 383 120 383 112 384
+    C 53 342 8 289 8 222
+    C 8 158 24 91 36 23
     Z
   `;
-
-  const defs = svg.append("defs");
 
   defs.append("clipPath")
     .attr("id", "quality-glass-clip")
     .append("path")
     .attr("d", bowlPath);
-
-  const glassGradient = defs.append("linearGradient")
-    .attr("id", "quality-glass-shine")
-    .attr("x1", "0%")
-    .attr("x2", "100%");
-
-  glassGradient.append("stop")
-    .attr("offset", "0%")
-    .attr("stop-color", "white")
-    .attr("stop-opacity", 0.28);
-
-  glassGradient.append("stop")
-    .attr("offset", "30%")
-    .attr("stop-color", "white")
-    .attr("stop-opacity", 0);
-
-  glassGradient.append("stop")
-    .attr("offset", "100%")
-    .attr("stop-color", "white")
-    .attr("stop-opacity", 0.16);
-
+  
   const filling = svg.append("g")
     .attr("clip-path", "url(#quality-glass-clip)");
 
-  // Glass highlights and outline
-  svg.append("path")
-    .attr("d", bowlPath)
-    .attr("fill", "none")
-    .attr("stroke", "currentColor")
-    .attr("stroke-opacity", 0.55)
-    .attr("stroke-width", 2);
-
-  svg.append("ellipse")
-    .attr("cx", 210)
-    .attr("cy", 26)
-    .attr("rx", 85)
-    .attr("ry", 7)
-    .attr("fill", "none")
-    .attr("stroke", "currentColor")
-    .attr("stroke-opacity", 0.35);
-
-  svg.append("path")
-    .attr("d", "M210 251 V342 M157 350 Q210 340 263 350")
-    .attr("fill", "none")
-    .attr("stroke", "currentColor")
-    .attr("stroke-opacity", 0.55)
-    .attr("stroke-width", 3)
-    .attr("stroke-linecap", "round");
-
-  svg.append("path")
-    .attr("d", "M137 48 C135 115 150 174 167 194")
-    .attr("fill", "none")
-    .attr("stroke", "white")
-    .attr("stroke-opacity", 0.5)
-    .attr("stroke-width", 5)
-    .attr("stroke-linecap", "round");
+  svg.append("image")
+    .attr("href", "public/wine_glass.png")
+    .attr("x", 0)
+    .attr("y", 0)
+    .attr("width", 254)
+    .attr("height", 701)
+    .attr("preserveAspectRatio", "xMidYMid meet");
 
   const labelLayer = svg.append("g");
 
   // Draw quality groups from top to bottom
   function updateGlass(distribution) {
 
-    const top = 26;
-    const bottom = 251;
+    const top = 23;
+    const bottom = 383;
     const bowlHeight = bottom - top;
 
     let cumulative = 0;
@@ -472,47 +431,35 @@ function drawWineProfile(selector, data) {
       .data(segments, d => d.name)
       .join("rect")
       .attr("class", "quality-segment")
-      .attr("x", 110)
-      .attr("width", 200)
+      .attr("x", 0)
+      .attr("width", 254)
       .attr("y", d => top + d.start / 100 * bowlHeight)
       .attr("height", d => d.percentage / 100 * bowlHeight)
       .attr("fill", d => d.color);
 
-    filling.selectAll(".glass-shine")
-      .data([null])
-      .join("rect")
-      .attr("class", "glass-shine")
-      .attr("x", 110)
-      .attr("y", top)
-      .attr("width", 200)
-      .attr("height", bowlHeight)
-      .attr("fill", "url(#quality-glass-shine)");
-
     // Positions for labels, preserving top-to-bottom order
     const labels = segments.map(d => ({...d}));
-
-    const minGap = 56;
+    const minGap = 65;
 
     labels.forEach((d, i) => {
       d.labelY = i === 0
-        ? Math.max(42, d.centerY)
+        ? Math.max(45, d.centerY)
         : Math.max(d.centerY, labels[i - 1].labelY + minGap);
     });
 
-    if (labels[2].labelY > 245) {
-      const shift = labels[2].labelY - 245;
+    if (labels[2].labelY > 355) {
+      const shift = labels[2].labelY - 355;
       labels.forEach(d => d.labelY -= shift);
     }
 
     labelLayer.selectAll("*").remove();
 
     labels.forEach(d => {
-      // Connector beside corresponding section
       labelLayer.append("path")
         .attr("d",
-          `M 298 ${d.centerY}
-           L 321 ${d.centerY}
-           L 332 ${d.labelY}`
+          `M 254 ${d.centerY}
+           L 275 ${d.centerY}
+           L 290 ${d.labelY}`
         )
         .attr("fill", "none")
         .attr("stroke", d.color)
@@ -520,15 +467,15 @@ function drawWineProfile(selector, data) {
 
       labelLayer.append("text")
         .attr("class", "wine-glass-label")
-        .attr("x", 342)
-        .attr("y", d.labelY - 4)
+        .attr("x", 300)
+        .attr("y", d.labelY - 5)
         .attr("fill", d.color)
         .text(`${d.percentage.toFixed(1)}%`);
 
       labelLayer.append("text")
         .attr("class", "wine-glass-score")
-        .attr("x", 342)
-        .attr("y", d.labelY + 14)
+        .attr("x", 300)
+        .attr("y", d.labelY + 15)
         .attr("fill", "currentColor")
         .text(`Scores ${d.name} (${d.label})`);
     });
