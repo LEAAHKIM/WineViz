@@ -126,7 +126,7 @@ html[data-js] #wine-characteristics > div {
   fill: #5E8CE9;
 }
 
-.country.portugal {
+#world-map:is([data-focus="portugal"], [data-focus="vinho"]) .country[data-country="Portugal"] {
   fill: #EF5454;
 }
 

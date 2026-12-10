@@ -619,6 +619,7 @@ async function main() {
     .join("path")
     .attr("class", d =>  d.properties.admin === "Portugal" ? "country portugal" : "country")
     .attr("data-continent", d => d.properties.continent)
+    .attr("data-country", d => d.properties.admin)
     .attr("d", path);
   
   function redraw() {  // needed for user scrolling through multiple map views 
