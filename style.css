@@ -126,12 +126,12 @@ html[data-js] #wine-characteristics > div {
   fill: #5E8CE9;
 }
 
-#world-map:is([data-focus="portugal"], [data-focus="vinho"]) .country[data-country="Portugal"] {
+#world-map[data-focus="portugal"] .country[data-country="Portugal"] {
   fill: #EF5454;
 }
 
-.country.vinho {
-  fill: #9FEF9F;
+#world-map[data-focus="vinho"] .country[data-country="Portugal"]  {
+  fill: #F2EB9B;
 }
 
 #world-map svg {
@@ -164,6 +164,40 @@ html[data-js] #wine-characteristics > div {
 .map-step p {
   margin: 0;
   font-size: 2rem;
+}
+
+.map-step[data-step="portugal"] img {
+  width: 25%;
+  object-fit: contain;
+  padding-bottom: 50px;
+  transform: rotate(-8deg)
+}
+
+.map-step[data-step="portugal"] p {
+  flex: 1;
+  text-align: left;
+}
+
+.vinho-display {
+  width: 100%;
+  max-width: 100%;
+  display:flex;
+  height: auto;
+  justify-content: space-between;
+}
+
+.vinho-display img {
+  object-fit: contain;
+}
+
+.vinho-display img:first-child {
+  width: 65%;
+}
+
+.vinho-display img:nth-child(2) {
+  margin-top: 400px;
+  margin-left: 100px;
+  width: 30%;
 }
 
 /* VIZ 2 */
