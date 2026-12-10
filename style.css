@@ -361,12 +361,12 @@ html[data-js] #wine-characteristics > div {
 }
 
 .wine-glass-label {
-  font-size: 30px;
+  font-size: 44px;
   font-weight: bold;
 }
 
 .wine-glass-score {
-  font-size: 20px;
+  font-size: 27px;
 }
 
 #wine-result-count {
