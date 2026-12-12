@@ -618,7 +618,7 @@ async function main() {
 
   //data source: https://geojson-maps.kyd.au/
   const worldMap = await d3.json("data/world_map.json");
-  console.log(Object.keys(worldMap.features[0].properties));
+  // console.log(Object.keys(worldMap.features[0].properties));
   const countries = svg.selectAll(".country")
     .data(worldMap.features)
     .join("path")
@@ -633,7 +633,7 @@ async function main() {
 
   const maps = { //use google maps for lat/lon coordinates 
     world: {rotate: [0,-20], scale: Math.min(mapWidth, mapHeight) * 0.5},
-    europe: {rotate: [10, -50], scale: Math.min(mapWidth, mapHeight) * 1},
+    europe: {rotate: [10, -50], scale: Math.min(mapWidth, mapHeight)},
     portugal: {rotate: [9,-41], scale: Math.min(mapWidth, mapHeight) * 6},
     vinho: {rotate: [9, -41], scale: Math.min(mapWidth, mapHeight) * 14}
   };
@@ -642,14 +642,15 @@ async function main() {
     const view = maps[step];
     svg.transition()
       .duration(1800)
-      .ease(d3.easeCubicInOut)
       .tween("projection", () => {
+        //current rotation + scale of globe
         const startRotation = projection.rotate();
         const startScale = projection.scale();
-        const rotate = d3.interpolate(startRotation, view.rotate);
-        const scale = d3.interpolate(startScale, view.scale);
+        //interpolate between current and target map view 
+        const interpolateRotation = d3.interpolate(startRotation, view.rotate);
+        const interpolateScale = d3.interpolate(startScale, view.scale);
         return t => {
-          projection.rotate(rotate(t)).scale(scale(t));
+          projection.rotate(interpolateRotation(t)).scale(interpolateScale(t));
           redraw();
         };
       });
