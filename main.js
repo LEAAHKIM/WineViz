@@ -644,8 +644,7 @@ async function main() {
     vinho: {rotate: [9, -41], scale: Math.min(mapWidth, mapHeight) * 14}
   };
   
-  function moveMapView(step)
-  {
+  function moveMapView(step) {
     const view = maps[step];
     svg.transition()
       .duration(1800)
@@ -710,7 +709,7 @@ async function main() {
 
   const color = d3.scaleOrdinal()
     .domain(["Red", "White"])
-    .range(["darkred", "gold"]);
+    .range(["#945D5E", "#DDCB9C"]);
   
   // x axis
   viz1.append("g")
@@ -739,7 +738,7 @@ async function main() {
     .attr("y", d => y(d.attribute) + ySubgroup(d.type))
     .attr("width", d => Math.abs(x(d.coefficient) - x(0)))
     .attr("height", ySubgroup.bandwidth())
-    .attr("fill", d => color(d.type));
+    .attr("fill", d => color(d.type))
 
   // labels and title
   viz1.append("text")
@@ -756,7 +755,32 @@ async function main() {
     .attr("font-weight", "bold")
     .text("Overview of Wine Chemistry and Quality");
 
-  // Viz 2: Interactive Wine Profile
+  // legend 
+  const legend = viz1.append("g")
+    .attr("transform", `translate(${width-100}, 0)`);
+  
+  legend.append("rect")
+    .attr("x", 0)
+    .attr("width", 12)
+    .attr("height", 12)
+    .attr("fill", "#945D5E");
+  legend.append("text")
+    .attr("x", 18)
+    .attr("y", 10)
+    .text("red wine")
+    .attr("fill", "#black");
+  legend.append("rect")
+    .attr("x", 0)
+    .attr("y", 22)
+    .attr("width", 12)
+    .attr("height", 12)
+    .attr("fill", "#DDCB9C");
+  legend.append("text")
+    .attr("x", 18)
+    .attr("y", 32)
+    .text("white wine")
+    .attr("fill", "#black");
+// Viz 2: Interactive Wine Profile
   drawWineProfile("#viz2", data);
 
   /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
