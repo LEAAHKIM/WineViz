@@ -798,8 +798,9 @@ async function main() {
   correlationScroller
   .setup({ step: ".correlation-step", offset: 0.5 })
   .onStepEnter(({ element }) => {
-    const heading = document.querySelectorAll(".correlation-heading");
-    heading.innerHTML = element.innerHTML;
+    const description = document.querySelector("#correlation-description");
+    const newText = element.querySelector("p").textContent;
+    description.textContent = newText;
     updateCorrelationHighlight(element.dataset.highlight);
   });
 

@@ -212,10 +212,15 @@ html[data-js] #wine-characteristics > div {
   width: 100%;
   text-align: center;
   display: flex;
+  height: 12vh;
   flex-direction: column;
   justify-content: center;
+  gap: 0;
 }
 
+#viz1-text p {
+  margin: 0;
+}
 #correlation-graphic {
   width: 100%;
   max-width: 1050px;
@@ -223,6 +228,7 @@ html[data-js] #wine-characteristics > div {
   display: flex;
   justify-content: center;
   align-items: center;
+  height: 75vh;
 }
 
 #viz1 {
@@ -243,6 +249,12 @@ html[data-js] #wine-characteristics > div {
 
 .correlation-step[data-visible="true"] {
   opacity: 1;
+}
+
+#correlation-description {
+  display: block;
+  opacity: 1;
+  visibility: visible;
 }
 
 /* viz 2 */
