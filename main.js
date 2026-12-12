@@ -718,7 +718,8 @@ async function main() {
 
   // y axis
   viz1.append("g")
-    .call(d3.axisLeft(y));
+    .call(d3.axisLeft(y))
+    .attr("font-family", "Instrument Serif");
 
   // zero line
   viz1.append("line")
@@ -746,15 +747,16 @@ async function main() {
     .attr("y", height+45)
     .attr("text-anchor", "middle")
     .text("Pearson Correlation with Wine Quality");
-
   viz1.append("text")
-    .attr("x", width/2)
-    .attr("y", -20)
-    .attr("text-anchor", "middle")
-    .attr("font-size", "18px")
-    .attr("font-weight", "bold")
-    .text("Overview of Wine Chemistry and Quality");
-
+    .attr("x", x(-0.6))
+    .attr("y", height + 45)
+    .text("\u2190 lower quality")
+    .attr("font-size", 12);
+  viz1.append("text")
+    .attr("x", x(0.4))
+    .attr("y", height + 45)
+    .text("higher quality \u2192")
+    .attr("font-size", 12);
   // legend 
   const legend = viz1.append("g")
     .attr("transform", `translate(${width-100}, 0)`);
@@ -780,6 +782,7 @@ async function main() {
     .attr("y", 32)
     .text("white wine")
     .attr("fill", "#black");
+
 // Viz 2: Interactive Wine Profile
   drawWineProfile("#viz2", data);
 
