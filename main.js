@@ -687,7 +687,6 @@ async function main() {
     "volatile-acidity": ["volatile acidity"],
     density: ["density"]
   };
-
   const margin = {top: 50, right: 20, bottom: 60, left: 95};
   const width = 700 - margin.left - margin.right;
   const height = 420 - margin.top - margin.bottom;
@@ -788,6 +787,22 @@ async function main() {
     .text("white wine")
     .attr("fill", "#black");
 
+  // display progress through viz1 using circles
+  const progress = d3.select("#progress-indicator");
+  const progressIndicator = progress.append("svg")
+    .attr("width", 150)
+    .attr("height", 20);
+
+  const progressCircles = progressIndicator
+    .selectAll("circle")
+    .data(Object.keys(highlightViz1))
+    .join("circle")
+    .attr("cx", (d, i) => 10 + i * 25)
+    .attr("cy", 15)
+    .attr("r", 4)
+    .attr("fill", "white")
+    .attr("stroke", "black");
+
   // change the viz1 appearance as user scrolls
   function updateCorrelationHighlight(stepName) {
     const highlighted = highlightViz1[stepName];
@@ -799,16 +814,20 @@ async function main() {
   correlationScroller
   .setup({ step: ".correlation-step", offset: 0.5 })
   .onStepEnter(({ element }) => {
+    const step = element.dataset.highlight;
     const description = document.querySelector("#correlation-description");
     const newText = element.querySelector("p").textContent;
     description.textContent = newText;
     updateCorrelationHighlight(element.dataset.highlight);
+    progressCircles.attr("fill", d => d ===  step ? "#5E9175 ": "white")
   });
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
 
 // Viz 2: Interactive Wine Profile
   drawWineProfile("#viz2", data);
 
-  /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
   
 }
