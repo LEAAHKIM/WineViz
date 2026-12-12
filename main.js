@@ -22,8 +22,7 @@ function pearsonCorrelation(x,y) {
 
 const introScroller = scrollama();
 const mapScroller = scrollama();
-const vizScroller = scrollama();
-const charts = {};
+const correlationScroller = scrollama();
 
 introScroller
   .setup({ step: ".information-section div", offset: 0.85 })
@@ -31,14 +30,9 @@ introScroller
   .onStepExit(({ element, direction }) => {
     if (direction === "up") element.dataset.visible = "false";
 });
-vizScroller
-  .setup({ step: "section[data-viz]", offset: 0.5 })    
-  .onStepEnter(({ element }) => charts[element.dataset.viz]?.show())
-  .onStepExit(({ element }) => charts[element.dataset.viz]?.hide()
-);
 window.addEventListener("resize", () => {
   introScroller.resize();
-  vizScroller.resize();
+  correlationScroller.resize();
 });
 
 function handleStepEnter({element, index, direction}) {
@@ -685,6 +679,14 @@ async function main() {
     }
   }
 
+  const highlightViz1 = {
+    none: [],
+    four: ["alcohol", "volatile acidity", "density", "chlorides"],
+    alcohol: ["alcohol"],
+    "volatile-acidity": ["volatile acidity"],
+    density: ["density"]
+  };
+
   const margin = {top: 50, right: 20, bottom: 60, left: 95};
   const width = 700 - margin.left - margin.right;
   const height = 420 - margin.top - margin.bottom;
@@ -728,7 +730,8 @@ async function main() {
     .attr("y1", 0)
     .attr("y2", height)
     .attr("stroke", "black")
-    .attr("stroke-width", 1);
+    .attr("stroke-width", 1)
+    .attr("stroke-dasharray", "6 4");
 
   // each bar
   viz1.selectAll(".correlation-bar")
@@ -740,6 +743,7 @@ async function main() {
     .attr("width", d => Math.abs(x(d.coefficient) - x(0)))
     .attr("height", ySubgroup.bandwidth())
     .attr("fill", d => color(d.type))
+    .attr("rx", 2);
 
   // labels and title
   viz1.append("text")
@@ -782,6 +786,22 @@ async function main() {
     .attr("y", 32)
     .text("white wine")
     .attr("fill", "#black");
+
+  // change the viz1 appearance as user scrolls
+  function updateCorrelationHighlight(stepName) {
+    const highlighted = highlightViz1[stepName];
+    viz1.selectAll(".correlation-bar")
+      .transition()
+      .duration(500)
+      .attr("opacity", d => highlighted.length === 0 || highlighted.includes(d.attribute) ? 1 : 0.2);
+  }
+  correlationScroller
+  .setup({ step: ".correlation-step", offset: 0.5 })
+  .onStepEnter(({ element }) => {
+    const heading = document.querySelectorAll(".correlation-heading");
+    heading.innerHTML = element.innerHTML;
+    updateCorrelationHighlight(element.dataset.highlight);
+  });
 
 // Viz 2: Interactive Wine Profile
   drawWineProfile("#viz2", data);

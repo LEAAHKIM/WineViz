@@ -23,14 +23,6 @@ h1, h2, h3, h4, h5, h6, b, strong {
   font-size: 1.7rem;
 }
 
-.viz-section {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 80px 6%;
-}
-
 .information-section div {
   display: block;
   margin: 0 0 3rem;
@@ -200,6 +192,58 @@ html[data-js] #wine-characteristics > div {
   width: 30%;
 }
 /* viz 1 */
+.viz-section[data-viz="correlation"] {
+  position: relative;
+  width: 100%;
+}
+#correlation-section {
+  position: sticky;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  top: 0;
+  width: 100%;
+  flex-direction: column;
+}
+
+#viz1-text {
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#correlation-graphic {
+  width: 100%;
+  max-width: 1050px;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#viz1 {
+  width: 100%;
+}
+
+#correlation-transitions {
+  position: relative;
+}
+
+.correlation-step {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.correlation-step[data-visible="true"] {
+  opacity: 1;
+}
 
 /* viz 2 */
 
@@ -289,8 +333,6 @@ html[data-js] #wine-characteristics > div {
   margin-top: 0;
   margin-bottom: 8px;
 }
-
-
 
 /* Attribute controls */
 

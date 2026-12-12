@@ -91,13 +91,33 @@
   
   <!-- Viz 1: Correlation coefficients -->
   <section class="viz-section" data-viz="correlation">
-    <div id="viz1-text">
-      <h2>How Does Wine Chemistry Relate to Quality?</h2>
-      <p>We first begin by examining the Pearson correlation coefficients between each chemical attribute and expert-assigned wine quality scores.</p>
+    <div id="correlation-section">
+      <div id="viz1-text">
+        <h2>How Does Wine Chemistry Relate to Quality?</h2>
+        <p>We first begin by examining the Pearson correlation coefficients between each chemical attribute and expert-assigned wine quality scores.</p>
+      </div>
+
+      <div id="correlation-graphic">
+        <div id="viz1"></div>
+      </div>
     </div>
-    <div id="correlation-graphic">
-      <div id="viz1"></div>
-    </div>
+      <div id="correlation-transitions">
+        <div class="correlation-step" data-highlight="none">
+          <p>Within these 11 lab measurements, we can see that some chemical attributes are more strongly correlated with wine quality than others.</p>
+        </div>
+        <div class="correlation-step" data-highlight="four">
+          <p>In observing both red and white wines, 4 qualities stand out: alcohol, volatile acidity, chlorides, and density.</p>
+        </div>
+        <div class="correlation-step" data-highlight="alcohol">
+          <p>Alcohol is the most positively correlated attribute with wine quality. Wines with higher alcohol content tend to be rated higher by expert tasters.</p>
+        </div>
+        <div class="correlation-step" data-highlight="volatile-acidity">
+          <p>Volatile acidity is negatively correlated attribute with wine quality. Wines with higher volatile acidity tend to be rated lower by expert tasters.</p>
+        </div>
+        <div class="correlation-step" data-highlight="density">
+          <p>Alcohol is lighter than water, so wines with more alcohol tend to be less dense.</p>
+        </div>
+      </div>
   </section>
   
   <!-- Viz 2: Interactive Wine Profile -->
