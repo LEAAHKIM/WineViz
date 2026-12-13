@@ -849,33 +849,51 @@ viz3.append("g")
 viz3.append("g")
   .attr("class", "y-axis")
   .call(d3.axisLeft(y3).ticks(7).tickFormat(d3.format("d")));
+//axis labels
+viz3.append("text")
+  .attr("x", width / 2)
+  .attr("y", height + 45)
+  .attr("text-anchor", "middle")
+  .text(`${xVariable} content`);
+viz3.append("text")
+  .attr("transform", "rotate(-90)")
+  .attr("x", -height / 2)
+  .attr("y", -45)
+  .attr("text-anchor", "middle")
+  .text("expert rated quality score")
 
-// add each wine row 
-viz3.selectAll(".viz3-wine")
-  .data(data)
-  .join("image")
-  .attr("class", "viz3-wine")
-  .attr("href", "public/grape.png")
-  .attr("x", d => x3(d[xVariable]) - 6)
-  .attr("y", d => y3(d.jitteredQuality) - 6)
-  .attr("width", 20)
-  .attr("height", 20)
-  .attr("opacity", 0.7)
-  // show each grape's profile
-  .attr("data-description", d => 
-    `Wine Type: ${d.type}\n` + 
-    `Quality: ${d.quality}\n` +
-    `Alcohol: ${d.alcohol}\n` +
-    `Residual Sugar: ${d["residual sugar"]}\n` +
-    `Fixed Acidity: ${d["fixed acidity"]}\n` +
-    `Volatile Acidity: ${d["volatile acidity"]}\n` +
-    `Citric Acid: ${d["citric acid"]}\n` +
-    `Chlorides: ${d.chlorides}\n` +
-    `Free Sulfur Dioxide: ${d["free sulfur dioxide"]}\n` +
-    `Total Sulfur Dioxide: ${d["total sulfur dioxide"]}\n` +
-    `Density: ${d.density}\n` +
-    `pH: ${d.pH}`
-  )
+let selectedType = "both";
+d3.select("#wine-type-filter").on("change", function() {
+  selectedType = this.value; 
+  const filteredData = selectedType === "both" ? data : data.filter(d => d.type.toLowerCase() === selectedType);
+  const grapeImage = `public/${selectedType}_grape.png`
+  // add each wine row 
+  viz3.selectAll(".viz3-wine")
+    .data(filteredData)
+    .join("image")
+    .attr("class", "viz3-wine")
+    .attr("href", grapeImage)
+    .attr("x", d => x3(d[xVariable]) - 6)
+    .attr("y", d => y3(d.jitteredQuality) - 6)
+    .attr("width", 20)
+    .attr("height", 20)
+    .attr("opacity", 0.7)
+    // show each grape's profile
+    .attr("data-description", d => 
+      `Wine Type: ${d.type}\n` + 
+      `Quality: ${d.quality}\n` +
+      `Alcohol: ${d.alcohol}\n` +
+      `Residual Sugar: ${d["residual sugar"]}\n` +
+      `Fixed Acidity: ${d["fixed acidity"]}\n` +
+      `Volatile Acidity: ${d["volatile acidity"]}\n` +
+      `Citric Acid: ${d["citric acid"]}\n` +
+      `Chlorides: ${d.chlorides}\n` +
+      `Free Sulfur Dioxide: ${d["free sulfur dioxide"]}\n` +
+      `Total Sulfur Dioxide: ${d["total sulfur dioxide"]}\n` +
+      `Density: ${d.density}\n` +
+      `pH: ${d.pH}`
+    );
+  });
 }
 
 /* - - - - - - - - - - - - tool tip - - - - - - - - - - - - */
@@ -922,6 +940,7 @@ viz3.addEventListener("pointerout", e => {
 characteristics.addEventListener("focusin", e => showTooltip(e.target.closest(".viz3-wine[data-description]")));
 characteristics.addEventListener("focusout", hideTooltip);
 window.addEventListener("scroll", hideTooltip, { passive: true });
+d3.select("#wine-type-filter").dispatch("change")
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 main();
