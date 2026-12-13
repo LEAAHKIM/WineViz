@@ -690,7 +690,31 @@ function grapeColorFilter(percentage, wineType) {
 
 function drawWineHeatmap(selector, data) {
 
-  const attribute = "alcohol";
+  let attribute = "alcohol";
+  const attributeSettings = {
+    alcohol: {
+      label: "Alcohol Content",
+      unit: "%",
+      decimals: 1,
+      min: 8,
+      max: 15
+    },
+    "volatile acidity": {
+      label: "Volatile Acidity",
+      unit: "g/L",
+      decimals: 2
+    },
+    density: {
+      label: "Density",
+      unit: "g/cm³",
+      decimals: 4
+    },
+    chlorides: {
+      label: "Chlorides",
+      unit: "g/L",
+      decimals: 3
+    }
+  };
   const nBins = 7;
   const qualityScores = [9, 8, 7, 6, 5, 4, 3];
   let selectedType = "both";
@@ -729,24 +753,45 @@ function drawWineHeatmap(selector, data) {
     .range([0, height])
     .padding(0.08);
 
-  const minValue = 8;
-  const binWidth = 1;
+  function makeBinSettings(attr) {
+    const settings = attributeSettings[attr];
+    const extent = d3.extent(data, d => d[attr]);
+    const min = settings.min ?? extent[0];
+    const max = settings.max ?? extent[1];
+    return {
+      ...settings,
+      min,
+      max,
+      binWidth: (max - min) / nBins
+    };
+  }
+
+  let currentBins = makeBinSettings(attribute);
 
   function getBin(value) {
     return Math.min(
       nBins - 1,
       Math.max(
         0,
-        Math.floor((value - minValue) / binWidth)
+        Math.floor(
+          (value - currentBins.min) / currentBins.binWidth
+        )
       )
     );
   }
 
   function binLabel(index) {
-    const lower = minValue + index * binWidth;
-    const upper = lower + binWidth;
+    const lower =
+      currentBins.min + index * currentBins.binWidth;
 
-    return `${lower.toFixed(1)}–${upper.toFixed(1)}%`;
+    const upper = lower + currentBins.binWidth;
+
+    const decimals = currentBins.decimals;
+
+    return (
+      `${lower.toFixed(decimals)}–` +
+      `<${upper.toFixed(decimals)}`
+    );
   }
 
   // Column headings
@@ -773,11 +818,12 @@ function drawWineHeatmap(selector, data) {
 
   // Axis descriptions
   chart.append("text")
+    .attr("class", "viz4-attribute-title")
     .attr("x", width / 2)
     .attr("y", -65)
     .attr("text-anchor", "middle")
     .attr("font-size", 22)
-    .text("Alcohol Content");
+    .text(currentBins.label);
 
   chart.append("text")
     .attr("transform", "rotate(-90)")
@@ -832,6 +878,10 @@ function drawWineHeatmap(selector, data) {
   }
 
   function updateHeatmap() {
+    chart.select(".viz4-attribute-title")
+      .text(`${currentBins.label} (${currentBins.unit})`);
+    chart.selectAll(".viz4-column-label")
+      .text(binLabel);
     const cells = calculateHeatmap();
     const groups = chart.selectAll(".viz4-cell")
       .data(cells, d => `${d.bin}-${d.quality}`)
@@ -877,10 +927,10 @@ function drawWineHeatmap(selector, data) {
       .attr("y", -grapeSize / 2)
       .style("filter", d => d.total
           ? grapeColorFilter(d.percentage, selectedType)
-          : "grayscale(1) opacity(0.15)"
+          : "brightness(1.08) saturate(0.55)"
       )
       .style("opacity", d => {
-        if (!d.total) return 0.15;
+        if (!d.total) return 0.22;
         if (selectedType === "red") {
           const t = Math.pow(
             Math.max(0, Math.min(d.percentage / 60, 1)),
@@ -900,17 +950,32 @@ function drawWineHeatmap(selector, data) {
       .attr("paint-order", "stroke fill")
       .attr("font-weight", 600)
       .text(d =>
-        d.total ? `${d.percentage.toFixed(0)}%` : "—"
+        d.total ? `${d.percentage.toFixed(0)}%` : ""
       );
 
     // Exact cell information for tooltips
     groups.attr("data-description", d =>
-      `Alcohol: ${binLabel(d.bin)}\n` +
+      `${currentBins.label}: ${binLabel(d.bin)}\n` +
       `Quality: ${d.quality}\n` +
       `Percentage: ${d.percentage.toFixed(1)}%\n` +
-      `Wines in cell: ${d.count}\n` +
-      `Wines in alcohol range: ${d.total}`
+      `Wines in Cell: ${d.count}\n` +
+      `Wines in ${currentBins.label} Range: ${d.total}`
     );
+  }
+  function changeHeatmapAttribute(newAttribute) {
+    if (!attributeSettings[newAttribute]) return;
+    if (attribute === newAttribute) return;
+
+    attribute = newAttribute;
+    currentBins = makeBinSettings(attribute);
+
+    updateHeatmap();
+
+    d3.select("#viz4-note")
+      .text(
+        `Each column shows the quality-score distribution ` +
+        `within one ${currentBins.label.toLowerCase()} range.`
+      );
   }
 
   d3.select("#wine-type-filter4")
@@ -935,6 +1000,20 @@ function drawWineHeatmap(selector, data) {
   });
 
   updateHeatmap();
+  const viz4Scroller = scrollama();
+  viz4Scroller
+    .setup({
+      step: ".viz4-step",
+      offset: 0.5
+    })
+    .onStepEnter(({ element }) => {
+      const newAttribute = element.dataset.attribute;
+      changeHeatmapAttribute(newAttribute);
+    });
+
+  window.addEventListener("resize", () => {
+    viz4Scroller.resize();
+  });
 }
 
 

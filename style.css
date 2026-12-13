@@ -678,3 +678,56 @@ html[data-js] #wine-characteristics > div {
   opacity: 0.75;
   margin-top: 15px;
 }
+
+/*Viz 4 scrolling*/
+.viz-section[data-viz="heatmap"] {
+  position: relative;
+}
+
+.viz4-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+
+  background: white;
+  z-index: 2;
+}
+
+#viz4-description {
+  width: 100%;
+  max-width: 850px;
+  text-align: center;
+  min-height: 70px;
+  margin-bottom: 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#viz4-description p {
+  font-size: 20px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.viz4-steps {
+  position: relative;
+  z-index: 1;
+  margin-top: -100vh;
+  pointer-events: none;
+}
+
+.viz4-step {
+  height: 100vh;
+  opacity: 0;
+  pointer-events: none;
+}
+
+

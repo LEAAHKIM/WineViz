@@ -286,15 +286,42 @@
         <br>Darker grapes indicate a higher percentage.
       </p>
     </div>
-    <div class="viz4-controls">
-      <span>Wine Type:</span>
-      <select id="wine-type-filter4">
-        <option value="both">Both</option>
-        <option value="red">Red</option>
-        <option value="white">White</option>
-      </select>
+    <div class="viz4-sticky">
+      <div class="viz4-controls">
+        <span>Wine Type:</span>
+        <select id="wine-type-filter4">
+          <option value="both">Both</option>
+          <option value="red">Red</option>
+          <option value="white">White</option>
+        </select>
+      </div>
+      <div id="viz4"></div>
     </div>
-    <div id="viz4"></div>
+   <div class="viz4-steps">
+    <div class="viz4-step" data-attribute="alcohol">
+      <p>Explore how wine quality varies across alcohol-content ranges.</p>
+    </div>
+    <div class="viz4-step" data-attribute="volatile acidity">
+      <p>
+        Volatile acidity shows a generally negative relationship
+        with wine quality. Observe how the distribution shifts
+        toward lower quality scores as acidity increases.
+      </p>
+    </div>
+    <div class="viz4-step" data-attribute="density">
+      <p>
+        Density provides another perspective on how wine
+        chemistry relates to quality ratings.
+      </p>
+    </div>
+    <div class="viz4-step" data-attribute="chlorides">
+      <p>
+        Chlorides also tend to be negatively associated
+        with wine quality. Compare how the distribution
+        changes across concentration ranges.
+      </p>
+    </div>
+  </div>
   </section>
 
 
