@@ -581,6 +581,92 @@ function drawWineProfile(selector, data) {
   updateVisualization();
 }
 
+/* ---------------------------------Viz 3 Functions--------------------------------- */
+function drawWineScatterPlot(selector, data) {
+  const margin = {top: 50, right: 20, bottom: 60, left: 95};
+  const width = 700 - margin.left - margin.right;
+  const height = 420 - margin.top - margin.bottom;
+  const viz3 = d3.select(selector).append("svg")
+  .attr("viewBox", [0,0, 700, 450])
+  .append("g")
+  .attr("transform", `translate(${margin.left},${margin.top})`);
+
+  let selectedType = "both";
+  const xVariable = "alcohol";
+  const x3 = d3.scaleLinear()
+    .domain(d3.extent(data, d => d[xVariable]))
+    .range([0, width]);
+
+  const y3 = d3.scaleLinear()
+    .domain(d3.extent(data, d => d.quality))
+    .range([height, 0]);
+
+  viz3.append("g")
+    .attr("class", "x-axis")
+    .attr("transform", `translate(0, ${height})`)
+    .call(d3.axisBottom(x3));
+  viz3.append("g")
+    .attr("class", "y-axis")
+    .call(d3.axisLeft(y3).ticks(7).tickFormat(d3.format("d")));
+  //axis labels
+  viz3.append("text")
+    .attr("x", width / 2)
+    .attr("y", height + 45)
+    .attr("text-anchor", "middle")
+    .text(`${xVariable} content`);
+  viz3.append("text")
+    .attr("transform", "rotate(-90)")
+    .attr("x", -height / 2)
+    .attr("y", -45)
+    .attr("text-anchor", "middle")
+    .text("expert rated quality score")
+
+  d3.select("#wine-type-filter").on("change", function() {
+    selectedType = this.value; 
+    const filteredData = selectedType === "both" ? data : data.filter(d => d.type.toLowerCase() === selectedType);
+    // add each wine row 
+    viz3.selectAll(".viz3-wine")
+      .data(filteredData)
+      .join("image")
+      .attr("class", "viz3-wine")
+      .attr("href", d =>
+        `public/${d.type.toLowerCase()}_grape.png`)
+      .attr("x", d => x3(d[xVariable]) - 6)
+      .attr("y", d => y3(d.jitteredQuality) - 6)
+      .attr("width", 20)
+      .attr("height", 20)
+      .attr("opacity", 0.7)
+      // show each grape's profile
+      .attr("data-description", d => 
+        `Wine Type: ${d.type}\n` + 
+        `Quality: ${d.quality}\n` +
+        `Alcohol: ${d.alcohol}\n` +
+        `Residual Sugar: ${d["residual sugar"]}\n` +
+        `Fixed Acidity: ${d["fixed acidity"]}\n` +
+        `Volatile Acidity: ${d["volatile acidity"]}\n` +
+        `Citric Acid: ${d["citric acid"]}\n` +
+        `Chlorides: ${d.chlorides}\n` +
+        `Free Sulfur Dioxide: ${d["free sulfur dioxide"]}\n` +
+        `Total Sulfur Dioxide: ${d["total sulfur dioxide"]}\n` +
+        `Density: ${d.density}\n` +
+        `pH: ${d.pH}`
+      );
+    });
+  
+  const viz3Container = document.querySelector(selector);
+  viz3Container.addEventListener("pointerover", e => {
+    const el = e.target.closest(".viz3-wine");
+    if (el) showTooltip(el);
+  });
+  viz3Container.addEventListener("pointerout", e => {
+    const el = e.target.closest(".viz3-wine");
+    if(el && !el.contains(e.relatedTarget)) hideTooltip();
+  });
+
+  d3.select("#wine-type-filter").dispatch("change");
+  
+}
+
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 async function main() {
   //data source : https://archive.ics.uci.edu/dataset/186/wine+quality
@@ -828,72 +914,7 @@ async function main() {
   drawWineProfile("#viz2", data);
 
 /* - - - - - - - - - - - - - - - viz 3 - - - - - - - - - - - - - - */
-const viz3 = d3.select("#viz3").append("svg")
-  .attr("viewBox", [0,0, 700, 450])
-  .append("g")
-  .attr("transform", `translate(${margin.left},${margin.top})`);
-
-const xVariable = "alcohol";
-const x3 = d3.scaleLinear()
-  .domain(d3.extent(data, d => d[xVariable]))
-  .range([0, width]);
-
-const y3 = d3.scaleLinear()
-  .domain(d3.extent(data, d => d.quality))
-  .range([height, 0]);
-
-viz3.append("g")
-  .attr("class", "x-axis")
-  .attr("transform", `translate(0, ${height})`)
-  .call(d3.axisBottom(x3));
-viz3.append("g")
-  .attr("class", "y-axis")
-  .call(d3.axisLeft(y3).ticks(7).tickFormat(d3.format("d")));
-//axis labels
-viz3.append("text")
-  .attr("x", width / 2)
-  .attr("y", height + 45)
-  .attr("text-anchor", "middle")
-  .text(`${xVariable} content`);
-viz3.append("text")
-  .attr("transform", "rotate(-90)")
-  .attr("x", -height / 2)
-  .attr("y", -45)
-  .attr("text-anchor", "middle")
-  .text("expert rated quality score")
-
-let selectedType = "both";
-d3.select("#wine-type-filter").on("change", function() {
-  selectedType = this.value; 
-  const filteredData = selectedType === "both" ? data : data.filter(d => d.type.toLowerCase() === selectedType);
-  const grapeImage = `public/${selectedType}_grape.png`
-  // add each wine row 
-  viz3.selectAll(".viz3-wine")
-    .data(filteredData)
-    .join("image")
-    .attr("class", "viz3-wine")
-    .attr("href", grapeImage)
-    .attr("x", d => x3(d[xVariable]) - 6)
-    .attr("y", d => y3(d.jitteredQuality) - 6)
-    .attr("width", 20)
-    .attr("height", 20)
-    .attr("opacity", 0.7)
-    // show each grape's profile
-    .attr("data-description", d => 
-      `Wine Type: ${d.type}\n` + 
-      `Quality: ${d.quality}\n` +
-      `Alcohol: ${d.alcohol}\n` +
-      `Residual Sugar: ${d["residual sugar"]}\n` +
-      `Fixed Acidity: ${d["fixed acidity"]}\n` +
-      `Volatile Acidity: ${d["volatile acidity"]}\n` +
-      `Citric Acid: ${d["citric acid"]}\n` +
-      `Chlorides: ${d.chlorides}\n` +
-      `Free Sulfur Dioxide: ${d["free sulfur dioxide"]}\n` +
-      `Total Sulfur Dioxide: ${d["total sulfur dioxide"]}\n` +
-      `Density: ${d.density}\n` +
-      `pH: ${d.pH}`
-    );
-  });
+  drawWineScatterPlot("#viz3", data);
 }
 
 /* - - - - - - - - - - - - tool tip - - - - - - - - - - - - */
@@ -928,19 +949,13 @@ characteristics.addEventListener("mouseout", e => {
   if (!e.relatedTarget || !e.relatedTarget.closest("[data-description]")) hideTooltip();
 });
 
-viz3.addEventListener("pointerover", e => {
-  const el = e.target.closest(".viz3-wine");
+characteristics.addEventListener("focusin", e => {
+  const el = e.target.closest("data-description]");
   if (el) showTooltip(el);
 });
-viz3.addEventListener("pointerout", e => {
-  const el = e.target.closest(".viz3-wine");
-  if(el && (!e.relatedTarget || !e.relatedTarget.closest(".viz3-wine[data-description"))) hideTooltip();
-});
-
-characteristics.addEventListener("focusin", e => showTooltip(e.target.closest(".viz3-wine[data-description]")));
 characteristics.addEventListener("focusout", hideTooltip);
 window.addEventListener("scroll", hideTooltip, { passive: true });
-d3.select("#wine-type-filter").dispatch("change")
+
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 main();
