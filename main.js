@@ -823,13 +823,31 @@ async function main() {
   });
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-
-// Viz 2: Interactive Wine Profile
+/* - - - - viz 2 : interactive wine profile - - - - */
   drawWineProfile("#viz2", data);
 
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* - - - - - - - - - - - - - - - viz 3 - - - - - - - - - - - - - - */
+const viz3 = d3.select("#viz3").append("svg")
+  .attr("viewBox", [0,0, 700, 450])
+  .append("g")
+  .attr("transform", `translate(${margin.left},${margin.top})`);
 
-  
+const xVariable = "alcohol";
+const x3 = d3.scaleLinear()
+  .domain(d3.extent(data, d => d[xVariable]))
+  .range([0, width]);
+
+const y3 = d3.scaleLinear()
+  .domain(d3.extent(data, d => d.quality))
+  .range([height, 0]);
+
+viz3.append("g")
+  .attr("class", "x-axis")
+  .attr("transform", `translate(0, ${height})`)
+  .call(d3.axisBottom(x3));
+viz3.append("g")
+  .attr("class", "y-axis")
+  .call(d3.axisLeft(y3).ticks(7).tickFormat(d3.format("d")));
 }
 
 /* - - - - - - - - - - - - tool tip - - - - - - - - - - - - */

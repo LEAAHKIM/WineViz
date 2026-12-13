@@ -12,9 +12,11 @@ h1, h2, h3, h4, h5, h6, b, strong {
   font-weight: 400;
 }
 
+/* - - - - - - hero - - - - - - - - - */ 
 .hero_section {
   height: 100vh;
 }
+
 .hero_section, .information-section {
   display: flex;
   flex-direction: column;
@@ -32,6 +34,7 @@ h1, h2, h3, h4, h5, h6, b, strong {
   transition: opacity 0.6s, transform 0.6s;
   text-align: center;
 }
+
 .information-section div[data-visible] { 
   opacity: 1; 
   transform: none; 
@@ -99,6 +102,8 @@ html[data-js] #wine-characteristics > div {
 #wine-characteristics > div {
   cursor: help;
 }
+
+/* - - - - - - map section - - - - - - - - - */ 
 
 .country {
   fill: white;
@@ -191,11 +196,12 @@ html[data-js] #wine-characteristics > div {
   margin-left: 100px;
   width: 30%;
 }
-/* viz 1 */
+/* - - - - - - viz 1 - - - - - - - - - */ 
 .viz-section[data-viz="correlation"] {
   position: relative;
   width: 100%;
 }
+
 #correlation-section {
   position: sticky;
   height: 100vh;
@@ -256,9 +262,11 @@ html[data-js] #wine-characteristics > div {
   opacity: 1;
   visibility: visible;
 }
-
-/* viz 2 */
-
+/* - - - - - - viz 2 - - - - - - - - - */ 
+.viz-section[data-viz="wine-profile"] {
+  margin-left: 45px;
+  text-align: center;
+}
 #wine-profile-section {
   box-sizing: border-box;
   width: 100%;
@@ -295,7 +303,7 @@ html[data-js] #wine-characteristics > div {
 .wine-profile-controls {
   padding: 28px;
   border: 1px solid #d8d1d0;
-  border-radius: 14px;
+  border-radius: 4px;
 }
 
 .wine-profile-controls h3 {
@@ -321,7 +329,7 @@ html[data-js] #wine-characteristics > div {
   font: inherit;
   background: transparent;
   border: 1px solid #aaa;
-  border-radius: 24px;
+  border-radius: 4px;
   cursor: pointer;
 }
 
@@ -363,7 +371,7 @@ html[data-js] #wine-characteristics > div {
   flex: 1;
   min-width: 0;
   padding: 10px;
-  border-radius: 6px;
+  border-radius: 3px;
   border: 1px solid #bbb;
   background: #fff;
   color: #222;
@@ -405,7 +413,7 @@ html[data-js] #wine-characteristics > div {
   margin-top: 20px;
   padding: 12px;
   border: 1px dashed #999;
-  border-radius: 8px;
+  border-radius: 4px;
   background: transparent;
   font: inherit;
   cursor: pointer;
@@ -528,7 +536,7 @@ html[data-js] #wine-characteristics > div {
   max-width: 500px;
   text-align: left;
   border: 1px solid #d8d1d0;
-  border-radius: 10px;
+  border-radius: 4px;
   overflow: hidden;
 }
 
@@ -565,7 +573,7 @@ html[data-js] #wine-characteristics > div {
   background: #f5edef;
   color: #71283e;
   padding: 12px;
-  border-radius: 6px;
+  border-radius: 3px;
   font-family: monospace;
   font-size: 12px;
   overflow-wrap: anywhere;
