@@ -93,6 +93,7 @@ html[data-js] #wine-characteristics > div {
   opacity: 0;
   transition: opacity 0.15s;
   z-index: 100;
+  white-space: pre-line;
 }
 
 #tooltip[data-visible] {
@@ -579,4 +580,4 @@ html[data-js] #wine-characteristics > div {
   overflow-wrap: anywhere;
 }
 
-
+/* - - - - - - viz 3 - - - - - - - - - */ 

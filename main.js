@@ -598,6 +598,7 @@ async function main() {
         d[attr] = +d[attr];
       }
     }
+    d.jitteredQuality = d.quality + (Math.random() - 0.5) * 0.4;
   });
 
 /* - - - - - - - - - - - - map section - - - - - - - - - - - - */
@@ -848,6 +849,33 @@ viz3.append("g")
 viz3.append("g")
   .attr("class", "y-axis")
   .call(d3.axisLeft(y3).ticks(7).tickFormat(d3.format("d")));
+
+// add each wine row 
+viz3.selectAll(".viz3-wine")
+  .data(data)
+  .join("image")
+  .attr("class", "viz3-wine")
+  .attr("href", "public/grape.png")
+  .attr("x", d => x3(d[xVariable]) - 6)
+  .attr("y", d => y3(d.jitteredQuality) - 6)
+  .attr("width", 20)
+  .attr("height", 20)
+  .attr("opacity", 0.7)
+  // show each grape's profile
+  .attr("data-description", d => 
+    `Wine Type: ${d.type}\n` + 
+    `Quality: ${d.quality}\n` +
+    `Alcohol: ${d.alcohol}\n` +
+    `Residual Sugar: ${d["residual sugar"]}\n` +
+    `Fixed Acidity: ${d["fixed acidity"]}\n` +
+    `Volatile Acidity: ${d["volatile acidity"]}\n` +
+    `Citric Acid: ${d["citric acid"]}\n` +
+    `Chlorides: ${d.chlorides}\n` +
+    `Free Sulfur Dioxide: ${d["free sulfur dioxide"]}\n` +
+    `Total Sulfur Dioxide: ${d["total sulfur dioxide"]}\n` +
+    `Density: ${d.density}\n` +
+    `pH: ${d.pH}`
+  )
 }
 
 /* - - - - - - - - - - - - tool tip - - - - - - - - - - - - */
@@ -882,7 +910,16 @@ characteristics.addEventListener("mouseout", e => {
   if (!e.relatedTarget || !e.relatedTarget.closest("[data-description]")) hideTooltip();
 });
 
-characteristics.addEventListener("focusin", e => showTooltip(e.target.closest("[data-description]")));
+viz3.addEventListener("pointerover", e => {
+  const el = e.target.closest(".viz3-wine");
+  if (el) showTooltip(el);
+});
+viz3.addEventListener("pointerout", e => {
+  const el = e.target.closest(".viz3-wine");
+  if(el && (!e.relatedTarget || !e.relatedTarget.closest(".viz3-wine[data-description"))) hideTooltip();
+});
+
+characteristics.addEventListener("focusin", e => showTooltip(e.target.closest(".viz3-wine[data-description]")));
 characteristics.addEventListener("focusout", hideTooltip);
 window.addEventListener("scroll", hideTooltip, { passive: true });
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
