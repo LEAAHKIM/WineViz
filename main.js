@@ -667,6 +667,277 @@ function drawWineScatterPlot(selector, data) {
   
 }
 
+/* ------------------------------- Viz 4 Functions ------------------------------- */
+function grapeColorFilter(percentage, wineType) {
+  const t = Math.pow(Math.max(0, Math.min(percentage / 60, 1)), 0.7);
+
+  let brightness;
+  let saturation;
+
+  if (wineType === "red") {
+    brightness = 1.35 - 0.45 * t;
+    saturation = 0.35 + 1.65 * t;
+  } else if (wineType === "white") {
+    brightness = 1.3 - 0.55 * t;
+    saturation = 0.65 + 1.6 * t;
+  } else {
+    brightness = 1.35 - 0.60 * t;
+    saturation = 0.6 + 1.7 * t;
+  }
+
+  return `brightness(${brightness}) saturate(${saturation})`;
+}
+
+function drawWineHeatmap(selector, data) {
+
+  const attribute = "alcohol";
+  const nBins = 7;
+  const qualityScores = [9, 8, 7, 6, 5, 4, 3];
+  let selectedType = "both";
+
+  const svg = d3.select(selector)
+    .append("svg")
+    .attr("viewBox", "0 0 1000 630")
+    .attr("role", "img")
+    .attr("aria-label",
+      "Heatmap of wine quality by alcohol range"
+    );
+
+  const margin = {
+    top: 100,
+    right: 40,
+    bottom: 90,
+    left: 100
+  };
+
+  const width = 1000 - margin.left - margin.right;
+  const height = 630 - margin.top - margin.bottom;
+
+  const chart = svg.append("g")
+    .attr(
+      "transform",
+      `translate(${margin.left},${margin.top})`
+    );
+
+  const x = d3.scaleBand()
+    .domain(d3.range(nBins))
+    .range([0, width])
+    .padding(0.08);
+
+  const y = d3.scaleBand()
+    .domain(qualityScores)
+    .range([0, height])
+    .padding(0.08);
+
+  const minValue = 8;
+  const binWidth = 1;
+
+  function getBin(value) {
+    return Math.min(
+      nBins - 1,
+      Math.max(
+        0,
+        Math.floor((value - minValue) / binWidth)
+      )
+    );
+  }
+
+  function binLabel(index) {
+    const lower = minValue + index * binWidth;
+    const upper = lower + binWidth;
+
+    return `${lower.toFixed(1)}–${upper.toFixed(1)}%`;
+  }
+
+  // Column headings
+  chart.selectAll(".viz4-column-label")
+    .data(d3.range(nBins))
+    .join("text")
+    .attr("class", "viz4-column-label")
+    .attr("x", d => x(d) + x.bandwidth() / 2)
+    .attr("y", -20)
+    .attr("text-anchor", "middle")
+    .attr("font-size", 17)
+    .text(binLabel);
+
+  // Row headings
+  chart.selectAll(".viz4-row-label")
+    .data(qualityScores)
+    .join("text")
+    .attr("class", "viz4-row-label")
+    .attr("x", -25)
+    .attr("y", d => y(d) + y.bandwidth() / 2 + 5)
+    .attr("text-anchor", "end")
+    .attr("font-size", 20)
+    .text(d => d);
+
+  // Axis descriptions
+  chart.append("text")
+    .attr("x", width / 2)
+    .attr("y", -65)
+    .attr("text-anchor", "middle")
+    .attr("font-size", 22)
+    .text("Alcohol Content");
+
+  chart.append("text")
+    .attr("transform", "rotate(-90)")
+    .attr("x", -height / 2)
+    .attr("y", -75)
+    .attr("text-anchor", "middle")
+    .attr("font-size", 22)
+    .text("Expert Quality Score");
+
+  function calculateHeatmap() {
+    const subset = selectedType === "both"
+      ? data
+      : data.filter(d =>
+          d.type.toLowerCase() === selectedType
+        );
+
+    const binTotals = Array(nBins).fill(0);
+    const counts = new Map();
+
+    subset.forEach(wine => {
+      const bin = getBin(wine[attribute]);
+
+      binTotals[bin]++;
+
+      const key = `${bin}-${wine.quality}`;
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+
+    const cells = [];
+
+    for (let bin = 0; bin < nBins; bin++) {
+      for (const quality of qualityScores) {
+
+        const count =
+          counts.get(`${bin}-${quality}`) || 0;
+
+        const total = binTotals[bin];
+
+        cells.push({
+          bin,
+          quality,
+          count,
+          total,
+          percentage: total
+            ? count / total * 100
+            : 0
+        });
+      }
+    }
+
+    return cells;
+  }
+
+  function updateHeatmap() {
+    const cells = calculateHeatmap();
+    const groups = chart.selectAll(".viz4-cell")
+      .data(cells, d => `${d.bin}-${d.quality}`)
+      .join(enter => {
+
+        const group = enter.append("g")
+          .attr("class", "viz4-cell");
+
+        group.append("image")
+          .attr("class", "viz4-grape")
+          .attr("preserveAspectRatio", "xMidYMid meet");
+
+        group.append("text")
+          .attr("class", "viz4-percentage")
+          .attr("text-anchor", "middle")
+          .attr("font-size", 14);
+          
+        return group;
+      });
+
+    groups.attr("transform", d =>
+      `translate(
+        ${x(d.bin) + x.bandwidth() / 2},
+        ${y(d.quality) + y.bandwidth() / 2}
+      )`
+    );
+
+    const grapeSize = Math.min(x.bandwidth(), y.bandwidth()) * 0.95;
+
+    groups.select(".viz4-grape")
+      .attr("href", () => {
+        if (selectedType === "red") {
+          return "public/red_grape.png";
+        }
+        if (selectedType === "white") {
+          return "public/white_grape.png";
+        }
+        return "public/both_grape.png";  
+      })
+      .attr("width", grapeSize)
+      .attr("height", grapeSize)
+      .attr("x", -grapeSize / 2)
+      .attr("y", -grapeSize / 2)
+      .style("filter", d => d.total
+          ? grapeColorFilter(d.percentage, selectedType)
+          : "grayscale(1) opacity(0.15)"
+      )
+      .style("opacity", d => {
+        if (!d.total) return 0.15;
+        if (selectedType === "red") {
+          const t = Math.pow(
+            Math.max(0, Math.min(d.percentage / 60, 1)),
+            0.7
+          );
+          return 0.45 + 0.55 * t;
+        }
+        return 1;
+      });
+
+    groups.select(".viz4-percentage")
+      .attr("dy", 5)
+      .attr("fill", "#211b1d")
+      .attr("stroke", "#f5ede4")
+      .attr("stroke-width", 1.5)
+      .attr("stroke-linejoin", "round")
+      .attr("paint-order", "stroke fill")
+      .attr("font-weight", 600)
+      .text(d =>
+        d.total ? `${d.percentage.toFixed(0)}%` : "—"
+      );
+
+    // Exact cell information for tooltips
+    groups.attr("data-description", d =>
+      `Alcohol: ${binLabel(d.bin)}\n` +
+      `Quality: ${d.quality}\n` +
+      `Percentage: ${d.percentage.toFixed(1)}%\n` +
+      `Wines in cell: ${d.count}\n` +
+      `Wines in alcohol range: ${d.total}`
+    );
+  }
+
+  d3.select("#wine-type-filter4")
+    .on("change", function() {
+      selectedType = this.value;
+      updateHeatmap();
+    });
+
+  const container = document.querySelector(selector);
+
+  container.addEventListener("pointerover", e => {
+    const cell = e.target.closest(".viz4-cell");
+    if (cell) showTooltip(cell);
+  });
+
+  container.addEventListener("pointerout", e => {
+    const cell = e.target.closest(".viz4-cell");
+
+    if (cell && !cell.contains(e.relatedTarget)) {
+      hideTooltip();
+    }
+  });
+
+  updateHeatmap();
+}
+
+
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 async function main() {
   //data source : https://archive.ics.uci.edu/dataset/186/wine+quality
@@ -915,6 +1186,10 @@ async function main() {
 
 /* - - - - - - - - - - - - - - - viz 3 - - - - - - - - - - - - - - */
   drawWineScatterPlot("#viz3", data);
+
+
+/* - - - - - - - - - - - - - - - viz 4 - - - - - - - - - - */
+  drawWineHeatmap("#viz4", data);
 }
 
 /* - - - - - - - - - - - - tool tip - - - - - - - - - - - - */

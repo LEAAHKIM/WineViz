@@ -611,3 +611,70 @@ html[data-js] #wine-characteristics > div {
   width: 100%;
   height: auto;
 }
+
+
+/* --- Viz 4 --- */
+.viz-section[data-viz="heatmap"] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 80px 6%;
+}
+
+#viz4-text {
+  margin-bottom: 24px;
+}
+
+#viz4-text h2 {
+  font-size: 32px;
+}
+
+.viz4-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 20px auto 35px;
+}
+
+.viz4-controls select {
+  padding: 5px 12px;
+  border: 1px solid #b8b0b0;
+  border-radius: 20px;
+  background: white;
+  color: #71283e;
+  font: inherit;
+  font-size: 18px;
+}
+
+#viz4 {
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+#viz4 svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.viz4-cell {
+  cursor: help;
+}
+
+.viz4-cell:hover .viz4-grape {
+  opacity: 0.75;
+}
+
+.viz4-percentage {
+  pointer-events: none;
+}
+
+#viz4-note {
+  text-align: center;
+  font-size: 15px;
+  opacity: 0.75;
+  margin-top: 15px;
+}

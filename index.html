@@ -275,6 +275,29 @@
     <div id="wine-stats"></div>
   </section>
 
+
+  <!-- Viz 4: Grape Heatmap -->
+  <section class="viz-section" data-viz="heatmap">
+    <div id="viz4-text" class="wine-profile-intro">
+      <h2>How Does Wine Quality Vary Across Chemical Ranges?</h2>
+      <p>
+        Each grape represents the share of wines receiving
+        a particular quality score within a chemical range.
+        <br>Darker grapes indicate a higher percentage.
+      </p>
+    </div>
+    <div class="viz4-controls">
+      <span>Wine Type:</span>
+      <select id="wine-type-filter4">
+        <option value="both">Both</option>
+        <option value="red">Red</option>
+        <option value="white">White</option>
+      </select>
+    </div>
+    <div id="viz4"></div>
+  </section>
+
+
   <div id="tooltip" role="tooltip"></div>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="https://unpkg.com/scrollama"></script>
