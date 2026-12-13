@@ -581,3 +581,33 @@ html[data-js] #wine-characteristics > div {
 }
 
 /* - - - - - - viz 3 - - - - - - - - - */ 
+.viz-section[data-viz="scatterplot"] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 80px 6%;
+}
+
+.viz-section[data-viz="scatterplot"] #viz3-text {
+  text-align: center;
+}
+
+.viz-section[data-viz="scatterplot"] .viz3-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+#viz3 {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+#viz3 svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
