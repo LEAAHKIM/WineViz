@@ -635,7 +635,7 @@ html[data-js] #wine-characteristics > div {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin: 20px auto 35px;
+  margin: 10px auto 15px;
 }
 
 .viz4-controls select {
@@ -730,4 +730,15 @@ html[data-js] #wine-characteristics > div {
   pointer-events: none;
 }
 
+.viz4-step:last-child {
+  height: 50vh;
+}
 
+.viz-section[data-viz="heatmap"] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 6%;
+  position: relative;
+}
