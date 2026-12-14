@@ -681,7 +681,10 @@ html[data-js] #wine-characteristics > div {
   overflow-wrap: anywhere;
 }
 
+.sources h3, p {
+  margin-left: 25px;
+}
+
 .sources h3 {
   font-size: 32px;
-  margin-left: 25px;
 }
