@@ -44,7 +44,32 @@ function updateGraphic(stepName) {
   console.log(`entered ${stepName}`);
   d3.selectAll(".chart").style("opacity", 0).style("pointer-events", "none");
 }
-
+/* --------------------------------- Viz 2 + 3 --------------------------------- */
+  let attribute = "alcohol";
+  const attributeSettings = {
+    alcohol: {
+      label: "Alcohol Content",
+      unit: "%",
+      decimals: 1,
+      min: 8,
+      max: 15
+    },
+    "volatile acidity": {
+      label: "Volatile Acidity",
+      unit: "g/L",
+      decimals: 2
+    },
+    density: {
+      label: "Density",
+      unit: "g/cm³",
+      decimals: 4
+    },
+    chlorides: {
+      label: "Chlorides",
+      unit: "g/L",
+      decimals: 3
+    }
+  };
 /* ---------------------------------Viz 2 Functions--------------------------------- */
 function drawWineScatterPlot(selector, data) {
   const margin = {top: 50, right: 20, bottom: 60, left: 95};
@@ -78,13 +103,20 @@ function drawWineScatterPlot(selector, data) {
     .attr("x", width / 2)
     .attr("y", height + 45)
     .attr("text-anchor", "middle")
-    .text(`${xVariable} content`);
+    .text(`${attributeSettings[xVariable]} (${attributeSettings[xVariable].unit}) `);
   viz2.append("text")
     .attr("transform", "rotate(-90)")
     .attr("x", -height / 2)
     .attr("y", -45)
     .attr("text-anchor", "middle")
     .text("expert rated quality score")
+  
+    d3.select("#wine-attribute-filter")
+      .selectAll("option")
+      .data(Object.keys(attributeSettings))
+      .join("option")
+      .attr("value", d => d)
+      .text(d => attributeSettings[d].label);
 
   function updatePlot() {
     const filteredData = selectedType === "both" ? data : data.filter(d => d.type.toLowerCase() === selectedType);
@@ -164,32 +196,6 @@ function grapeColorFilter(percentage, wineType) {
 }
 
 function drawWineHeatmap(selector, data) {
-
-  let attribute = "alcohol";
-  const attributeSettings = {
-    alcohol: {
-      label: "Alcohol Content",
-      unit: "%",
-      decimals: 1,
-      min: 8,
-      max: 15
-    },
-    "volatile acidity": {
-      label: "Volatile Acidity",
-      unit: "g/L",
-      decimals: 2
-    },
-    density: {
-      label: "Density",
-      unit: "g/cm³",
-      decimals: 4
-    },
-    chlorides: {
-      label: "Chlorides",
-      unit: "g/L",
-      decimals: 3
-    }
-  };
   const nBins = 7;
   const qualityScores = [9, 8, 7, 6, 5, 4, 3];
   let selectedType = "both";

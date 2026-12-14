@@ -314,7 +314,7 @@ html[data-js] #wine-characteristics > div {
   font-size: 32px;
 }
 
-.viz3-controls {
+.viz-controls {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -323,7 +323,7 @@ html[data-js] #wine-characteristics > div {
   margin: 10px auto 15px;
 }
 
-.viz3-controls select {
+.viz-controls select {
   padding: 5px 12px;
   border: 1px solid black;
   border-radius: 4;
@@ -332,7 +332,7 @@ html[data-js] #wine-characteristics > div {
   font-size: 18px;
 }
 
-.viz3-controls label {
+.viz-controls label {
   font-size: 20px;
 }
 
