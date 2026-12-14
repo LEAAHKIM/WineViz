@@ -325,10 +325,9 @@ html[data-js] #wine-characteristics > div {
 
 .viz3-controls select {
   padding: 5px 12px;
-  border: 1px solid #b8b0b0;
-  border-radius: 20px;
-  background: white;
-  color: #71283e;
+  border: 1px solid black;
+  border-radius: 4;
+  color: black;
   font: inherit;
   font-size: 18px;
 }

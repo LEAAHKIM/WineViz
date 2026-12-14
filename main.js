@@ -56,7 +56,7 @@ function drawWineScatterPlot(selector, data) {
   .attr("transform", `translate(${margin.left},${margin.top})`);
 
   let selectedType = "both";
-  const xVariable = "alcohol";
+  let xVariable = "alcohol";
   const x3 = d3.scaleLinear()
     .domain(d3.extent(data, d => d[xVariable]))
     .range([0, width]);
@@ -65,7 +65,7 @@ function drawWineScatterPlot(selector, data) {
     .domain(d3.extent(data, d => d.quality))
     .range([height, 0]);
 
-  viz2.append("g")
+  const xAxis = viz2.append("g")
     .attr("class", "x-axis")
     .attr("transform", `translate(0, ${height})`)
     .call(d3.axisBottom(x3));
@@ -74,6 +74,7 @@ function drawWineScatterPlot(selector, data) {
     .call(d3.axisLeft(y3).ticks(7).tickFormat(d3.format("d")));
   //axis labels
   viz2.append("text")
+    .attr("class", "v2-xs-title")
     .attr("x", width / 2)
     .attr("y", height + 45)
     .attr("text-anchor", "middle")
@@ -85,10 +86,13 @@ function drawWineScatterPlot(selector, data) {
     .attr("text-anchor", "middle")
     .text("expert rated quality score")
 
-  d3.select("#wine-type-filter").on("change", function() {
-    selectedType = this.value; 
+  function updatePlot() {
     const filteredData = selectedType === "both" ? data : data.filter(d => d.type.toLowerCase() === selectedType);
-    // add each wine row 
+    x3.domain(d3.extent(data, d => d[xVariable]));
+    xAxis.call(d3.axisBottom(x3));
+    viz2.select(".v2-xs-title")
+      .text(`${xVariable} content`);
+        // add each wine row 
     viz2.selectAll(".viz2-wine")
       .data(filteredData)
       .join("image")
@@ -115,7 +119,17 @@ function drawWineScatterPlot(selector, data) {
         `Density: ${d.density}\n` +
         `pH: ${d.pH}`
       );
+  }
+
+  d3.select("#wine-type-filter").on("change", function() {
+    selectedType = this.value; 
+    updatePlot();
     });
+  d3.select("#wine-attribute-filter").on("change", function() {
+    xVariable = this.value;
+    updatePlot();
+  }); 
+  updatePlot();
   
   const viz2Container = document.querySelector(selector);
   viz2Container.addEventListener("pointerover", e => {
@@ -125,10 +139,7 @@ function drawWineScatterPlot(selector, data) {
   viz2Container.addEventListener("pointerout", e => {
     const el = e.target.closest(".viz2-wine");
     if(el && !el.contains(e.relatedTarget)) hideTooltip();
-  });
-
-  d3.select("#wine-type-filter").dispatch("change");
-  
+  });  
 }
 
 /* ------------------------------- Viz 3 Functions ------------------------------- */
@@ -1248,7 +1259,7 @@ async function main() {
     const newText = element.querySelector("p").textContent;
     description.textContent = newText;
     updateCorrelationHighlight(element.dataset.highlight);
-    progressCircles.attr("fill", d => d ===  step ? "#5E9175 ": "white")
+    progressCircles.attr("fill", d => d ===  step ? "black ": "white")
   });
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
