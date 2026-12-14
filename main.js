@@ -76,7 +76,7 @@ function drawWineScatterPlot(selector, data) {
   const width = 700 - margin.left - margin.right;
   const height = 420 - margin.top - margin.bottom;
   const viz2 = d3.select(selector).append("svg")
-  .attr("viewBox", [0,0, 700, 450])
+  .attr("viewBox", [0,0, 700, 415])
   .append("g")
   .attr("transform", `translate(${margin.left},${margin.top})`);
 
@@ -104,7 +104,7 @@ function drawWineScatterPlot(selector, data) {
     .attr("x", width / 2)
     .attr("y", height + 45)
     .attr("text-anchor", "middle")
-    .text(`${attributeSettings[xVariable.label]} (${attributeSettings[xVariable].unit})`);
+    .text(`${attributeSettings[xVariable].label} (${attributeSettings[xVariable].unit})`);
   viz2.append("text")
     .attr("transform", "rotate(-90)")
     .attr("x", -height / 2)
@@ -131,7 +131,7 @@ function drawWineScatterPlot(selector, data) {
     const lowAttr = d[xVariable] <= lowCutoff;
     const highAttr = d[xVariable] >= highCutoff;
     const highQuality = d.quality >= 7;
-    const lowQuality = d.quality <= 5;
+    const lowQuality = d.quality <= 4;
 
     if(trend === "positive") {
       return (lowAttr && highQuality) || (highAttr && lowQuality);
@@ -167,7 +167,7 @@ function drawWineScatterPlot(selector, data) {
         return isOutlier(d, lowCutoff, highCutoff) ? 1 : 0.3;
       })
       .attr("filter", d => showExceptions && isOutlier(d, lowCutoff, highCutoff) ? 
-        "drop-shadow(0px 1px 2px rgba(0,0,0,0.5)" : "none")
+        "drop-shadow(0px 1px 2px rgba(0,0,0,0.5))" : "none")
       // show each grape's profile
       .attr("data-description", d => 
         `Wine Type: ${d.type}\n` + 

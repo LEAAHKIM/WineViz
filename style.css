@@ -270,7 +270,7 @@ html[data-js] #wine-characteristics > div {
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 80px 6%;
+  padding: 40px 6%;
 }
 
 .viz-section[data-viz="scatterplot"] #viz2-text {
@@ -288,14 +288,23 @@ html[data-js] #wine-characteristics > div {
   width: 100%;
   max-width: 900px;
   margin: 0 auto;
+  margin-bottom: 0px;
 }
 
 #viz2 svg {
   display: block;
   width: 100%;
   height: auto;
+  padding-bottom: 0;
 }
 
+#viz2-exception h4{
+  font-size: 24px;
+}
+
+#viz2-exception p {
+  font-size: 20px;
+}
 
 /* --- Viz 3 --- */
 .viz-section[data-viz="heatmap"] {

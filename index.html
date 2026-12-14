@@ -151,11 +151,20 @@
           <label for="outliers-toggle">Highlight Exceptions</label>
           <input type="checkbox" id="outliers-toggle">
         </div>
-    </div>
-    <div id="viz2"></div>
-    <div id="wine-stats"></div>
+    </div>    
     <p>We can see that there is no single chemical formula for a good wine. Individual wines can achieve similar quality
        ratings through different combinations of chemical properties.</p>
+    <div id="viz2"></div>
+    <div id="wine-stats"></div>
+    <div id="viz2-exception">
+      <h4>How Exceptions were Calculated</h4>
+      <p>Exceptions are wines that challenge the observed relationship between a wine attribute and quality.</p>
+      <p>For each selected attribute, wines were divided into quartiles. Wines in the bottom 25% and top 25% of the attribute values were compared against their quality scores.</p>
+      <ul>
+        <li>Alcohol has (+) correlation. Wines with high alcohol % but low quality (< 5) were marked an exception</li>
+        <li>Volatile Acidity (VA) has (-) correlation. Wines with low VA but high quality (>=7) were marked an exception. </li>
+      </ul>
+    </div>
   </section>
 
 
