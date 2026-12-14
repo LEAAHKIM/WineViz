@@ -642,7 +642,7 @@ html[data-js] #wine-characteristics > div {
   margin: 20px auto 30px;
   max-width: 500px;
   text-align: left;
-  border: 1px solid #d8d1d0;
+  border: 1px solid black;
   border-radius: 4px;
   overflow: hidden;
 }
@@ -652,12 +652,7 @@ html[data-js] #wine-characteristics > div {
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
-  color: #71283e;
   list-style-position: inside;
-}
-
-.wine-methodology summary:hover {
-  background: #f7f0f1;
 }
 
 .wine-methodology-content {
@@ -684,4 +679,9 @@ html[data-js] #wine-characteristics > div {
   font-family: monospace;
   font-size: 12px;
   overflow-wrap: anywhere;
+}
+
+.sources h3 {
+  font-size: 32px;
+  margin-left: 25px;
 }

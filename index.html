@@ -124,6 +124,7 @@
   <section class="viz-section" data-viz="scatterplot">
     <div id="viz2-text">
         <h2>Individual Wine Profiles</h2>
+        <p>Hover over individual wines to see their stats!</p>
         <div  class="viz-controls">
           <label for="wine-type-filter">Wine Type:</label>
           <select id="wine-type-filter">
@@ -132,7 +133,7 @@
             <option value="white">White</option>
           </select>
 
-          <label for="wine-attribute-filter">Attribute:
+          <label for="wine-attribute-filter">Attribute:</label>
             <select id="wine-attribute-filter">
               <option value="alcohol">Alcohol</option>
               <option value="volatile acidity">Volatile Acidity</option>
@@ -146,11 +147,15 @@
               <option value="pH">pH</option>
               <option value="sulphates">Sulphates</option>
             </select>
-          </label>
+
+          <label for="outliers-toggle">Highlight Exceptions</label>
+          <input type="checkbox" id="outliers-toggle">
         </div>
     </div>
     <div id="viz2"></div>
     <div id="wine-stats"></div>
+    <p>We can see that there is no single chemical formula for a good wine. Individual wines can achieve similar quality
+       ratings through different combinations of chemical properties.</p>
   </section>
 
 
@@ -316,16 +321,24 @@
             Percentages represent observed frequencies
             in the dataset, not predictions for new wines.
           </p>
-
         </div>
       </div>
     </div>
-
   </section>
-
   <div id="tooltip" role="tooltip"></div>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="https://unpkg.com/scrollama"></script>
   <script src="main.js"></script>
+  <footer>
+    <div class="sources">
+      <h3>Our Sources</h3>
+      <ul>
+        <li><a href="https://archive.ics.uci.edu/dataset/186/wine+quality">Red + White Wine Datasets from UCI</a></li>
+        <li><a href="https://geojson-maps.kyd.au/">GeoJSON Vector Map Data (Low Resolution)</a></li>
+        <li><a href="https://www.wineinvestment.com/us/learn/insights/understanding-the-five-basic-characteristics-of-wine/">Information on Wine tasting qualities</a></li>
+        <li><a href="https://www.worldstopexports.com/wine-exports-country/">Global Wine Exports</a></li>
+      </ul>
+    </div>
+  </footer>
 </body>
 </html>
