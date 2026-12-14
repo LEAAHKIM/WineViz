@@ -318,6 +318,7 @@ html[data-js] #wine-characteristics > div {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 12px;
   margin: 10px auto 15px;
 }
@@ -330,6 +331,10 @@ html[data-js] #wine-characteristics > div {
   color: #71283e;
   font: inherit;
   font-size: 18px;
+}
+
+.viz3-controls label {
+  font-size: 20px;
 }
 
 #viz3 {
@@ -356,74 +361,12 @@ html[data-js] #wine-characteristics > div {
   pointer-events: none;
 }
 
-#viz3-note {
-  text-align: center;
-  font-size: 15px;
-  opacity: 0.75;
-  margin-top: 15px;
-}
-
-/*Viz 3 scrolling*/
-.viz-section[data-viz="heatmap"] {
-  position: relative;
-}
-
-.viz3-sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  box-sizing: border-box;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-
-  background: white;
-  z-index: 2;
-}
-
-#viz3-description {
-  width: 100%;
-  max-width: 850px;
-  text-align: center;
-  min-height: 70px;
-  margin-bottom: 10px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#viz3-description p {
-  font-size: 20px;
-  line-height: 1.5;
-  margin: 0;
-}
-
-.viz3-steps {
-  position: relative;
-  z-index: 1;
-  margin-top: -100vh;
-  pointer-events: none;
-}
-
-.viz3-step {
-  height: 100vh;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.viz3-step:last-child {
-  height: 50vh;
-}
-
 .viz-section[data-viz="heatmap"] {
   box-sizing: border-box;
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 0 6%;
+  padding: 80px 6%;
   position: relative;
 }
 

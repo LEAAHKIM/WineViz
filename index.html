@@ -140,49 +140,30 @@
 
   <!-- Viz 3: Grape Heatmap -->
   <section class="viz-section" data-viz="heatmap">
-    <div class="viz3-sticky">
-      <div id="viz3-text" class="wine-profile-intro">
-        <h2>How Does Wine Quality Vary Across Chemical Ranges?</h2>
+    <div id="viz3-text" class="wine-profile-intro">
+      <h2>How Does Wine Quality Vary Across Chemical Ranges?</h2>
         <p>
           Each grape represents the share of wines receiving
           a particular quality score within a chemical range.
           <br>Darker grapes indicate a higher percentage.
         </p>
-      </div>
-      <div class="viz3-controls">
-        <span>Wine Type:</span>
-        <select id="wine-type-filter3">
-          <option value="both">Both</option>
-          <option value="red">Red</option>
-          <option value="white">White</option>
-        </select>
-      </div>
-      <div id="viz3"></div>
     </div>
-   <div class="viz3-steps">
-    <div class="viz3-step" data-attribute="alcohol">
-      <p>Explore how wine quality varies across alcohol-content ranges.</p>
+    <div class="viz3-controls">
+      <label for="wine-type-filter3">Wine Type:</label>
+      <select id="wine-type-filter3">
+        <option value="both">Both</option>
+        <option value="red">Red</option>
+        <option value="white">White</option>
+      </select>
+      <label for="attribute-filter3">Chemical Attribute:</label>
+      <select id="attribute-filter3">
+        <option value="alcohol">Alcohol</option>
+        <option value="volatile acidity">Volatile Acidity</option>
+        <option value="density">Density</option>
+        <option value="chlorides">Chlorides</option>
+      </select>
     </div>
-    <div class="viz3-step" data-attribute="volatile acidity">
-      <p>
-        Volatile acidity shows a generally negative relationship
-        with wine quality. Observe how the distribution shifts
-        toward lower quality scores as acidity increases.
-      </p>
-    </div>
-    <div class="viz3-step" data-attribute="density">
-      <p>
-        Density provides another perspective on how wine
-        chemistry relates to quality ratings.
-      </p>
-    </div>
-    <div class="viz3-step" data-attribute="chlorides">
-      <p>
-        Chlorides also tend to be negatively associated
-        with wine quality. Compare how the distribution
-        changes across concentration ranges.
-      </p>
-    </div>
+    <div id="viz3"></div>
   </div>
   </section>
 

@@ -448,6 +448,11 @@ function drawWineHeatmap(selector, data) {
       updateHeatmap();
     });
 
+  d3.select("#attribute-filter3")
+    .on("change", function() {
+      changeHeatmapAttribute(this.value);
+    });
+
   const container = document.querySelector(selector);
 
   container.addEventListener("pointerover", e => {
@@ -464,20 +469,6 @@ function drawWineHeatmap(selector, data) {
   });
 
   updateHeatmap();
-  const viz3Scroller = scrollama();
-  viz3Scroller
-    .setup({
-      step: ".viz3-step",
-      offset: 0.5
-    })
-    .onStepEnter(({ element }) => {
-      const newAttribute = element.dataset.attribute;
-      changeHeatmapAttribute(newAttribute);
-    });
-
-  window.addEventListener("resize", () => {
-    viz3Scroller.resize();
-  });
 }
 
 /* - - - - - - - - - - - - - - - Viz 2 - - - - - - - - - - - - - - */
