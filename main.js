@@ -150,7 +150,7 @@ function drawWineScatterPlot(selector, data) {
     x3.domain(d3.extent(data, d => d[xVariable]));
     xAxis.call(d3.axisBottom(x3));
     viz2.select(".v2-xs-title")
-      .text(`${xVariable} content`);
+      .text(`${attributeSettings[xVariable].label} (${attributeSettings[xVariable].unit})`);
         // add each wine row 
     viz2.selectAll(".viz2-wine")
       .data(filteredData)
