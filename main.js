@@ -88,7 +88,7 @@ function drawWineScatterPlot(selector, data) {
     .range([0, width]);
 
   const y3 = d3.scaleLinear()
-    .domain(d3.extent(data, d => d.quality))
+    .domain([2.5, 9.5]) //accounting for jitter
     .range([height, 0]);
 
   const xAxis = viz2.append("g")
