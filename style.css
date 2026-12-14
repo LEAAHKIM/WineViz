@@ -697,3 +697,16 @@ html[data-js] #wine-characteristics > div {
 .sources h3 {
   font-size: 32px;
 }
+
+#question-intro h2 {
+  margin-left: 25px;
+  font-weight: bold;
+  color: #71283e;
+  font-size: 32px;
+}
+
+#questions {
+  font-size: 26px;
+  margin-left: 25px;
+  line-height: 1.8;
+}
