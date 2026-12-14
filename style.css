@@ -263,7 +263,171 @@ html[data-js] #wine-characteristics > div {
   opacity: 1;
   visibility: visible;
 }
+
 /* - - - - - - viz 2 - - - - - - - - - */ 
+.viz-section[data-viz="scatterplot"] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 80px 6%;
+}
+
+.viz-section[data-viz="scatterplot"] #viz2-text {
+  text-align: center;
+}
+
+.viz-section[data-viz="scatterplot"] .viz2-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+#viz2 {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+#viz2 svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+
+/* --- Viz 3 --- */
+.viz-section[data-viz="heatmap"] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 80px 6%;
+}
+
+#viz3-text {
+  margin-bottom: 24px;
+}
+
+#viz3-text h2 {
+  font-size: 32px;
+}
+
+.viz3-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 10px auto 15px;
+}
+
+.viz3-controls select {
+  padding: 5px 12px;
+  border: 1px solid #b8b0b0;
+  border-radius: 20px;
+  background: white;
+  color: #71283e;
+  font: inherit;
+  font-size: 18px;
+}
+
+#viz3 {
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+#viz3 svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.viz3-cell {
+  cursor: help;
+}
+
+.viz3-cell:hover .viz3-grape {
+  opacity: 0.75;
+}
+
+.viz3-percentage {
+  pointer-events: none;
+}
+
+#viz3-note {
+  text-align: center;
+  font-size: 15px;
+  opacity: 0.75;
+  margin-top: 15px;
+}
+
+/*Viz 3 scrolling*/
+.viz-section[data-viz="heatmap"] {
+  position: relative;
+}
+
+.viz3-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+
+  background: white;
+  z-index: 2;
+}
+
+#viz3-description {
+  width: 100%;
+  max-width: 850px;
+  text-align: center;
+  min-height: 70px;
+  margin-bottom: 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#viz3-description p {
+  font-size: 20px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.viz3-steps {
+  position: relative;
+  z-index: 1;
+  margin-top: -100vh;
+  pointer-events: none;
+}
+
+.viz3-step {
+  height: 100vh;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.viz3-step:last-child {
+  height: 50vh;
+}
+
+.viz-section[data-viz="heatmap"] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 6%;
+  position: relative;
+}
+
+/* - - - - - - Viz 4 - - - - - - - - - */ 
 .viz-section[data-viz="wine-profile"] {
   margin-left: 45px;
   text-align: center;
@@ -443,14 +607,14 @@ html[data-js] #wine-characteristics > div {
   margin-top: 0;
 }
 
-#viz2 {
+#viz4 {
   width: 100%;
   max-width: 550px;
   margin: 0 auto;
   transform: translateX(70px);
 }
 
-#viz2 svg {
+#viz4 svg {
   display: block;
   width: 100%;
   max-height: 550px;
@@ -578,167 +742,4 @@ html[data-js] #wine-characteristics > div {
   font-family: monospace;
   font-size: 12px;
   overflow-wrap: anywhere;
-}
-
-/* - - - - - - viz 3 - - - - - - - - - */ 
-.viz-section[data-viz="scatterplot"] {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 80px 6%;
-}
-
-.viz-section[data-viz="scatterplot"] #viz3-text {
-  text-align: center;
-}
-
-.viz-section[data-viz="scatterplot"] .viz3-controls {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-}
-
-#viz3 {
-  width: 100%;
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-#viz3 svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-
-/* --- Viz 4 --- */
-.viz-section[data-viz="heatmap"] {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 80px 6%;
-}
-
-#viz4-text {
-  margin-bottom: 24px;
-}
-
-#viz4-text h2 {
-  font-size: 32px;
-}
-
-.viz4-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin: 10px auto 15px;
-}
-
-.viz4-controls select {
-  padding: 5px 12px;
-  border: 1px solid #b8b0b0;
-  border-radius: 20px;
-  background: white;
-  color: #71283e;
-  font: inherit;
-  font-size: 18px;
-}
-
-#viz4 {
-  width: 100%;
-  max-width: 1050px;
-  margin: 0 auto;
-}
-
-#viz4 svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.viz4-cell {
-  cursor: help;
-}
-
-.viz4-cell:hover .viz4-grape {
-  opacity: 0.75;
-}
-
-.viz4-percentage {
-  pointer-events: none;
-}
-
-#viz4-note {
-  text-align: center;
-  font-size: 15px;
-  opacity: 0.75;
-  margin-top: 15px;
-}
-
-/*Viz 4 scrolling*/
-.viz-section[data-viz="heatmap"] {
-  position: relative;
-}
-
-.viz4-sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  box-sizing: border-box;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-
-  background: white;
-  z-index: 2;
-}
-
-#viz4-description {
-  width: 100%;
-  max-width: 850px;
-  text-align: center;
-  min-height: 70px;
-  margin-bottom: 10px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#viz4-description p {
-  font-size: 20px;
-  line-height: 1.5;
-  margin: 0;
-}
-
-.viz4-steps {
-  position: relative;
-  z-index: 1;
-  margin-top: -100vh;
-  pointer-events: none;
-}
-
-.viz4-step {
-  height: 100vh;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.viz4-step:last-child {
-  height: 50vh;
-}
-
-.viz-section[data-viz="heatmap"] {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 6%;
-  position: relative;
 }

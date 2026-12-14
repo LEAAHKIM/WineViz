@@ -44,6 +44,442 @@ function updateGraphic(stepName) {
   console.log(`entered ${stepName}`);
   d3.selectAll(".chart").style("opacity", 0).style("pointer-events", "none");
 }
+
+/* ---------------------------------Viz 2 Functions--------------------------------- */
+function drawWineScatterPlot(selector, data) {
+  const margin = {top: 50, right: 20, bottom: 60, left: 95};
+  const width = 700 - margin.left - margin.right;
+  const height = 420 - margin.top - margin.bottom;
+  const viz2 = d3.select(selector).append("svg")
+  .attr("viewBox", [0,0, 700, 450])
+  .append("g")
+  .attr("transform", `translate(${margin.left},${margin.top})`);
+
+  let selectedType = "both";
+  const xVariable = "alcohol";
+  const x3 = d3.scaleLinear()
+    .domain(d3.extent(data, d => d[xVariable]))
+    .range([0, width]);
+
+  const y3 = d3.scaleLinear()
+    .domain(d3.extent(data, d => d.quality))
+    .range([height, 0]);
+
+  viz2.append("g")
+    .attr("class", "x-axis")
+    .attr("transform", `translate(0, ${height})`)
+    .call(d3.axisBottom(x3));
+  viz2.append("g")
+    .attr("class", "y-axis")
+    .call(d3.axisLeft(y3).ticks(7).tickFormat(d3.format("d")));
+  //axis labels
+  viz2.append("text")
+    .attr("x", width / 2)
+    .attr("y", height + 45)
+    .attr("text-anchor", "middle")
+    .text(`${xVariable} content`);
+  viz2.append("text")
+    .attr("transform", "rotate(-90)")
+    .attr("x", -height / 2)
+    .attr("y", -45)
+    .attr("text-anchor", "middle")
+    .text("expert rated quality score")
+
+  d3.select("#wine-type-filter").on("change", function() {
+    selectedType = this.value; 
+    const filteredData = selectedType === "both" ? data : data.filter(d => d.type.toLowerCase() === selectedType);
+    // add each wine row 
+    viz2.selectAll(".viz2-wine")
+      .data(filteredData)
+      .join("image")
+      .attr("class", "viz2-wine")
+      .attr("href", d =>
+        `public/${d.type.toLowerCase()}_grape.png`)
+      .attr("x", d => x3(d[xVariable]) - 6)
+      .attr("y", d => y3(d.jitteredQuality) - 6)
+      .attr("width", 20)
+      .attr("height", 20)
+      .attr("opacity", 0.7)
+      // show each grape's profile
+      .attr("data-description", d => 
+        `Wine Type: ${d.type}\n` + 
+        `Quality: ${d.quality}\n` +
+        `Alcohol: ${d.alcohol}\n` +
+        `Residual Sugar: ${d["residual sugar"]}\n` +
+        `Fixed Acidity: ${d["fixed acidity"]}\n` +
+        `Volatile Acidity: ${d["volatile acidity"]}\n` +
+        `Citric Acid: ${d["citric acid"]}\n` +
+        `Chlorides: ${d.chlorides}\n` +
+        `Free Sulfur Dioxide: ${d["free sulfur dioxide"]}\n` +
+        `Total Sulfur Dioxide: ${d["total sulfur dioxide"]}\n` +
+        `Density: ${d.density}\n` +
+        `pH: ${d.pH}`
+      );
+    });
+  
+  const viz2Container = document.querySelector(selector);
+  viz2Container.addEventListener("pointerover", e => {
+    const el = e.target.closest(".viz2-wine");
+    if (el) showTooltip(el);
+  });
+  viz2Container.addEventListener("pointerout", e => {
+    const el = e.target.closest(".viz2-wine");
+    if(el && !el.contains(e.relatedTarget)) hideTooltip();
+  });
+
+  d3.select("#wine-type-filter").dispatch("change");
+  
+}
+
+/* ------------------------------- Viz 3 Functions ------------------------------- */
+function grapeColorFilter(percentage, wineType) {
+  const t = Math.pow(Math.max(0, Math.min(percentage / 60, 1)), 0.7);
+
+  let brightness;
+  let saturation;
+
+  if (wineType === "red") {
+    brightness = 1.35 - 0.45 * t;
+    saturation = 0.35 + 1.65 * t;
+  } else if (wineType === "white") {
+    brightness = 1.3 - 0.55 * t;
+    saturation = 0.65 + 1.6 * t;
+  } else {
+    brightness = 1.35 - 0.60 * t;
+    saturation = 0.6 + 1.7 * t;
+  }
+
+  return `brightness(${brightness}) saturate(${saturation})`;
+}
+
+function drawWineHeatmap(selector, data) {
+
+  let attribute = "alcohol";
+  const attributeSettings = {
+    alcohol: {
+      label: "Alcohol Content",
+      unit: "%",
+      decimals: 1,
+      min: 8,
+      max: 15
+    },
+    "volatile acidity": {
+      label: "Volatile Acidity",
+      unit: "g/L",
+      decimals: 2
+    },
+    density: {
+      label: "Density",
+      unit: "g/cm³",
+      decimals: 4
+    },
+    chlorides: {
+      label: "Chlorides",
+      unit: "g/L",
+      decimals: 3
+    }
+  };
+  const nBins = 7;
+  const qualityScores = [9, 8, 7, 6, 5, 4, 3];
+  let selectedType = "both";
+
+  const svg = d3.select(selector)
+    .append("svg")
+    .attr("viewBox", "0 0 1000 630")
+    .attr("role", "img")
+    .attr("aria-label",
+      "Heatmap of wine quality by alcohol range"
+    );
+
+  const margin = {
+    top: 100,
+    right: 40,
+    bottom: 90,
+    left: 100
+  };
+
+  const width = 1000 - margin.left - margin.right;
+  const height = 630 - margin.top - margin.bottom;
+
+  const chart = svg.append("g")
+    .attr(
+      "transform",
+      `translate(${margin.left},${margin.top})`
+    );
+
+  const x = d3.scaleBand()
+    .domain(d3.range(nBins))
+    .range([0, width])
+    .padding(0.08);
+
+  const y = d3.scaleBand()
+    .domain(qualityScores)
+    .range([0, height])
+    .padding(0.08);
+
+  function makeBinSettings(attr) {
+    const settings = attributeSettings[attr];
+    const extent = d3.extent(data, d => d[attr]);
+    const min = settings.min ?? extent[0];
+    const max = settings.max ?? extent[1];
+    return {
+      ...settings,
+      min,
+      max,
+      binWidth: (max - min) / nBins
+    };
+  }
+
+  let currentBins = makeBinSettings(attribute);
+
+  function getBin(value) {
+    return Math.min(
+      nBins - 1,
+      Math.max(
+        0,
+        Math.floor(
+          (value - currentBins.min) / currentBins.binWidth
+        )
+      )
+    );
+  }
+
+  function binLabel(index) {
+    const lower =
+      currentBins.min + index * currentBins.binWidth;
+
+    const upper = lower + currentBins.binWidth;
+
+    const decimals = currentBins.decimals;
+
+    return (
+      `${lower.toFixed(decimals)}–` +
+      `<${upper.toFixed(decimals)}`
+    );
+  }
+
+  // Column headings
+  chart.selectAll(".viz3-column-label")
+    .data(d3.range(nBins))
+    .join("text")
+    .attr("class", "viz3-column-label")
+    .attr("x", d => x(d) + x.bandwidth() / 2)
+    .attr("y", -20)
+    .attr("text-anchor", "middle")
+    .attr("font-size", 17)
+    .text(binLabel);
+
+  // Row headings
+  chart.selectAll(".viz3-row-label")
+    .data(qualityScores)
+    .join("text")
+    .attr("class", "viz3-row-label")
+    .attr("x", -25)
+    .attr("y", d => y(d) + y.bandwidth() / 2 + 5)
+    .attr("text-anchor", "end")
+    .attr("font-size", 20)
+    .text(d => d);
+
+  // Axis descriptions
+  chart.append("text")
+    .attr("class", "viz3-attribute-title")
+    .attr("x", width / 2)
+    .attr("y", -65)
+    .attr("text-anchor", "middle")
+    .attr("font-size", 22)
+    .text(currentBins.label);
+
+  chart.append("text")
+    .attr("transform", "rotate(-90)")
+    .attr("x", -height / 2)
+    .attr("y", -75)
+    .attr("text-anchor", "middle")
+    .attr("font-size", 22)
+    .text("Expert Quality Score");
+
+  function calculateHeatmap() {
+    const subset = selectedType === "both"
+      ? data
+      : data.filter(d =>
+          d.type.toLowerCase() === selectedType
+        );
+
+    const binTotals = Array(nBins).fill(0);
+    const counts = new Map();
+
+    subset.forEach(wine => {
+      const bin = getBin(wine[attribute]);
+
+      binTotals[bin]++;
+
+      const key = `${bin}-${wine.quality}`;
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+
+    const cells = [];
+
+    for (let bin = 0; bin < nBins; bin++) {
+      for (const quality of qualityScores) {
+
+        const count =
+          counts.get(`${bin}-${quality}`) || 0;
+
+        const total = binTotals[bin];
+
+        cells.push({
+          bin,
+          quality,
+          count,
+          total,
+          percentage: total
+            ? count / total * 100
+            : 0
+        });
+      }
+    }
+
+    return cells;
+  }
+
+  function updateHeatmap() {
+    chart.select(".viz3-attribute-title")
+      .text(`${currentBins.label} (${currentBins.unit})`);
+    chart.selectAll(".viz3-column-label")
+      .text(binLabel);
+    const cells = calculateHeatmap();
+    const groups = chart.selectAll(".viz3-cell")
+      .data(cells, d => `${d.bin}-${d.quality}`)
+      .join(enter => {
+
+        const group = enter.append("g")
+          .attr("class", "viz3-cell");
+
+        group.append("image")
+          .attr("class", "viz3-grape")
+          .attr("preserveAspectRatio", "xMidYMid meet");
+
+        group.append("text")
+          .attr("class", "viz3-percentage")
+          .attr("text-anchor", "middle")
+          .attr("font-size", 14);
+          
+        return group;
+      });
+
+    groups.attr("transform", d =>
+      `translate(
+        ${x(d.bin) + x.bandwidth() / 2},
+        ${y(d.quality) + y.bandwidth() / 2}
+      )`
+    );
+
+    const grapeSize = Math.min(x.bandwidth(), y.bandwidth()) * 0.95;
+
+    groups.select(".viz3-grape")
+      .attr("href", () => {
+        if (selectedType === "red") {
+          return "public/red_grape.png";
+        }
+        if (selectedType === "white") {
+          return "public/white_grape.png";
+        }
+        return "public/both_grape.png";  
+      })
+      .attr("width", grapeSize)
+      .attr("height", grapeSize)
+      .attr("x", -grapeSize / 2)
+      .attr("y", -grapeSize / 2)
+      .style("filter", d => d.total
+          ? grapeColorFilter(d.percentage, selectedType)
+          : "brightness(1.08) saturate(0.55)"
+      )
+      .style("opacity", d => {
+        if (!d.total) return 0.22;
+        if (selectedType === "red") {
+          const t = Math.pow(
+            Math.max(0, Math.min(d.percentage / 60, 1)),
+            0.7
+          );
+          return 0.45 + 0.55 * t;
+        }
+        return 1;
+      });
+
+    groups.select(".viz3-percentage")
+      .attr("dy", 5)
+      .attr("fill", "#211b1d")
+      .attr("stroke", "#f5ede4")
+      .attr("stroke-width", 1.5)
+      .attr("stroke-linejoin", "round")
+      .attr("paint-order", "stroke fill")
+      .attr("font-weight", 600)
+      .text(d =>
+        d.total ? `${d.percentage.toFixed(0)}%` : ""
+      );
+
+    // Exact cell information for tooltips
+    groups.attr("data-description", d =>
+      `${currentBins.label}: ${binLabel(d.bin)}\n` +
+      `Quality: ${d.quality}\n` +
+      `Percentage: ${d.percentage.toFixed(1)}%\n` +
+      `Wines in Cell: ${d.count}\n` +
+      `Wines in ${currentBins.label} Range: ${d.total}`
+    );
+  }
+  function changeHeatmapAttribute(newAttribute) {
+    if (!attributeSettings[newAttribute]) return;
+    if (attribute === newAttribute) return;
+
+    attribute = newAttribute;
+    currentBins = makeBinSettings(attribute);
+
+    updateHeatmap();
+
+    d3.select("#viz3-note")
+      .text(
+        `Each column shows the quality-score distribution ` +
+        `within one ${currentBins.label.toLowerCase()} range.`
+      );
+  }
+
+  d3.select("#wine-type-filter3")
+    .on("change", function() {
+      selectedType = this.value;
+      updateHeatmap();
+    });
+
+  const container = document.querySelector(selector);
+
+  container.addEventListener("pointerover", e => {
+    const cell = e.target.closest(".viz3-cell");
+    if (cell) showTooltip(cell);
+  });
+
+  container.addEventListener("pointerout", e => {
+    const cell = e.target.closest(".viz3-cell");
+
+    if (cell && !cell.contains(e.relatedTarget)) {
+      hideTooltip();
+    }
+  });
+
+  updateHeatmap();
+  const viz3Scroller = scrollama();
+  viz3Scroller
+    .setup({
+      step: ".viz3-step",
+      offset: 0.5
+    })
+    .onStepEnter(({ element }) => {
+      const newAttribute = element.dataset.attribute;
+      changeHeatmapAttribute(newAttribute);
+    });
+
+  window.addEventListener("resize", () => {
+    viz3Scroller.resize();
+  });
+}
+
 /* - - - - - - - - - - - - - - - Viz 2 - - - - - - - - - - - - - - */
 function drawWineProfile(selector, data) {
 
@@ -581,441 +1017,6 @@ function drawWineProfile(selector, data) {
   updateVisualization();
 }
 
-/* ---------------------------------Viz 3 Functions--------------------------------- */
-function drawWineScatterPlot(selector, data) {
-  const margin = {top: 50, right: 20, bottom: 60, left: 95};
-  const width = 700 - margin.left - margin.right;
-  const height = 420 - margin.top - margin.bottom;
-  const viz3 = d3.select(selector).append("svg")
-  .attr("viewBox", [0,0, 700, 450])
-  .append("g")
-  .attr("transform", `translate(${margin.left},${margin.top})`);
-
-  let selectedType = "both";
-  const xVariable = "alcohol";
-  const x3 = d3.scaleLinear()
-    .domain(d3.extent(data, d => d[xVariable]))
-    .range([0, width]);
-
-  const y3 = d3.scaleLinear()
-    .domain(d3.extent(data, d => d.quality))
-    .range([height, 0]);
-
-  viz3.append("g")
-    .attr("class", "x-axis")
-    .attr("transform", `translate(0, ${height})`)
-    .call(d3.axisBottom(x3));
-  viz3.append("g")
-    .attr("class", "y-axis")
-    .call(d3.axisLeft(y3).ticks(7).tickFormat(d3.format("d")));
-  //axis labels
-  viz3.append("text")
-    .attr("x", width / 2)
-    .attr("y", height + 45)
-    .attr("text-anchor", "middle")
-    .text(`${xVariable} content`);
-  viz3.append("text")
-    .attr("transform", "rotate(-90)")
-    .attr("x", -height / 2)
-    .attr("y", -45)
-    .attr("text-anchor", "middle")
-    .text("expert rated quality score")
-
-  d3.select("#wine-type-filter").on("change", function() {
-    selectedType = this.value; 
-    const filteredData = selectedType === "both" ? data : data.filter(d => d.type.toLowerCase() === selectedType);
-    // add each wine row 
-    viz3.selectAll(".viz3-wine")
-      .data(filteredData)
-      .join("image")
-      .attr("class", "viz3-wine")
-      .attr("href", d =>
-        `public/${d.type.toLowerCase()}_grape.png`)
-      .attr("x", d => x3(d[xVariable]) - 6)
-      .attr("y", d => y3(d.jitteredQuality) - 6)
-      .attr("width", 20)
-      .attr("height", 20)
-      .attr("opacity", 0.7)
-      // show each grape's profile
-      .attr("data-description", d => 
-        `Wine Type: ${d.type}\n` + 
-        `Quality: ${d.quality}\n` +
-        `Alcohol: ${d.alcohol}\n` +
-        `Residual Sugar: ${d["residual sugar"]}\n` +
-        `Fixed Acidity: ${d["fixed acidity"]}\n` +
-        `Volatile Acidity: ${d["volatile acidity"]}\n` +
-        `Citric Acid: ${d["citric acid"]}\n` +
-        `Chlorides: ${d.chlorides}\n` +
-        `Free Sulfur Dioxide: ${d["free sulfur dioxide"]}\n` +
-        `Total Sulfur Dioxide: ${d["total sulfur dioxide"]}\n` +
-        `Density: ${d.density}\n` +
-        `pH: ${d.pH}`
-      );
-    });
-  
-  const viz3Container = document.querySelector(selector);
-  viz3Container.addEventListener("pointerover", e => {
-    const el = e.target.closest(".viz3-wine");
-    if (el) showTooltip(el);
-  });
-  viz3Container.addEventListener("pointerout", e => {
-    const el = e.target.closest(".viz3-wine");
-    if(el && !el.contains(e.relatedTarget)) hideTooltip();
-  });
-
-  d3.select("#wine-type-filter").dispatch("change");
-  
-}
-
-/* ------------------------------- Viz 4 Functions ------------------------------- */
-function grapeColorFilter(percentage, wineType) {
-  const t = Math.pow(Math.max(0, Math.min(percentage / 60, 1)), 0.7);
-
-  let brightness;
-  let saturation;
-
-  if (wineType === "red") {
-    brightness = 1.35 - 0.45 * t;
-    saturation = 0.35 + 1.65 * t;
-  } else if (wineType === "white") {
-    brightness = 1.3 - 0.55 * t;
-    saturation = 0.65 + 1.6 * t;
-  } else {
-    brightness = 1.35 - 0.60 * t;
-    saturation = 0.6 + 1.7 * t;
-  }
-
-  return `brightness(${brightness}) saturate(${saturation})`;
-}
-
-function drawWineHeatmap(selector, data) {
-
-  let attribute = "alcohol";
-  const attributeSettings = {
-    alcohol: {
-      label: "Alcohol Content",
-      unit: "%",
-      decimals: 1,
-      min: 8,
-      max: 15
-    },
-    "volatile acidity": {
-      label: "Volatile Acidity",
-      unit: "g/L",
-      decimals: 2
-    },
-    density: {
-      label: "Density",
-      unit: "g/cm³",
-      decimals: 4
-    },
-    chlorides: {
-      label: "Chlorides",
-      unit: "g/L",
-      decimals: 3
-    }
-  };
-  const nBins = 7;
-  const qualityScores = [9, 8, 7, 6, 5, 4, 3];
-  let selectedType = "both";
-
-  const svg = d3.select(selector)
-    .append("svg")
-    .attr("viewBox", "0 0 1000 630")
-    .attr("role", "img")
-    .attr("aria-label",
-      "Heatmap of wine quality by alcohol range"
-    );
-
-  const margin = {
-    top: 100,
-    right: 40,
-    bottom: 90,
-    left: 100
-  };
-
-  const width = 1000 - margin.left - margin.right;
-  const height = 630 - margin.top - margin.bottom;
-
-  const chart = svg.append("g")
-    .attr(
-      "transform",
-      `translate(${margin.left},${margin.top})`
-    );
-
-  const x = d3.scaleBand()
-    .domain(d3.range(nBins))
-    .range([0, width])
-    .padding(0.08);
-
-  const y = d3.scaleBand()
-    .domain(qualityScores)
-    .range([0, height])
-    .padding(0.08);
-
-  function makeBinSettings(attr) {
-    const settings = attributeSettings[attr];
-    const extent = d3.extent(data, d => d[attr]);
-    const min = settings.min ?? extent[0];
-    const max = settings.max ?? extent[1];
-    return {
-      ...settings,
-      min,
-      max,
-      binWidth: (max - min) / nBins
-    };
-  }
-
-  let currentBins = makeBinSettings(attribute);
-
-  function getBin(value) {
-    return Math.min(
-      nBins - 1,
-      Math.max(
-        0,
-        Math.floor(
-          (value - currentBins.min) / currentBins.binWidth
-        )
-      )
-    );
-  }
-
-  function binLabel(index) {
-    const lower =
-      currentBins.min + index * currentBins.binWidth;
-
-    const upper = lower + currentBins.binWidth;
-
-    const decimals = currentBins.decimals;
-
-    return (
-      `${lower.toFixed(decimals)}–` +
-      `<${upper.toFixed(decimals)}`
-    );
-  }
-
-  // Column headings
-  chart.selectAll(".viz4-column-label")
-    .data(d3.range(nBins))
-    .join("text")
-    .attr("class", "viz4-column-label")
-    .attr("x", d => x(d) + x.bandwidth() / 2)
-    .attr("y", -20)
-    .attr("text-anchor", "middle")
-    .attr("font-size", 17)
-    .text(binLabel);
-
-  // Row headings
-  chart.selectAll(".viz4-row-label")
-    .data(qualityScores)
-    .join("text")
-    .attr("class", "viz4-row-label")
-    .attr("x", -25)
-    .attr("y", d => y(d) + y.bandwidth() / 2 + 5)
-    .attr("text-anchor", "end")
-    .attr("font-size", 20)
-    .text(d => d);
-
-  // Axis descriptions
-  chart.append("text")
-    .attr("class", "viz4-attribute-title")
-    .attr("x", width / 2)
-    .attr("y", -65)
-    .attr("text-anchor", "middle")
-    .attr("font-size", 22)
-    .text(currentBins.label);
-
-  chart.append("text")
-    .attr("transform", "rotate(-90)")
-    .attr("x", -height / 2)
-    .attr("y", -75)
-    .attr("text-anchor", "middle")
-    .attr("font-size", 22)
-    .text("Expert Quality Score");
-
-  function calculateHeatmap() {
-    const subset = selectedType === "both"
-      ? data
-      : data.filter(d =>
-          d.type.toLowerCase() === selectedType
-        );
-
-    const binTotals = Array(nBins).fill(0);
-    const counts = new Map();
-
-    subset.forEach(wine => {
-      const bin = getBin(wine[attribute]);
-
-      binTotals[bin]++;
-
-      const key = `${bin}-${wine.quality}`;
-      counts.set(key, (counts.get(key) || 0) + 1);
-    });
-
-    const cells = [];
-
-    for (let bin = 0; bin < nBins; bin++) {
-      for (const quality of qualityScores) {
-
-        const count =
-          counts.get(`${bin}-${quality}`) || 0;
-
-        const total = binTotals[bin];
-
-        cells.push({
-          bin,
-          quality,
-          count,
-          total,
-          percentage: total
-            ? count / total * 100
-            : 0
-        });
-      }
-    }
-
-    return cells;
-  }
-
-  function updateHeatmap() {
-    chart.select(".viz4-attribute-title")
-      .text(`${currentBins.label} (${currentBins.unit})`);
-    chart.selectAll(".viz4-column-label")
-      .text(binLabel);
-    const cells = calculateHeatmap();
-    const groups = chart.selectAll(".viz4-cell")
-      .data(cells, d => `${d.bin}-${d.quality}`)
-      .join(enter => {
-
-        const group = enter.append("g")
-          .attr("class", "viz4-cell");
-
-        group.append("image")
-          .attr("class", "viz4-grape")
-          .attr("preserveAspectRatio", "xMidYMid meet");
-
-        group.append("text")
-          .attr("class", "viz4-percentage")
-          .attr("text-anchor", "middle")
-          .attr("font-size", 14);
-          
-        return group;
-      });
-
-    groups.attr("transform", d =>
-      `translate(
-        ${x(d.bin) + x.bandwidth() / 2},
-        ${y(d.quality) + y.bandwidth() / 2}
-      )`
-    );
-
-    const grapeSize = Math.min(x.bandwidth(), y.bandwidth()) * 0.95;
-
-    groups.select(".viz4-grape")
-      .attr("href", () => {
-        if (selectedType === "red") {
-          return "public/red_grape.png";
-        }
-        if (selectedType === "white") {
-          return "public/white_grape.png";
-        }
-        return "public/both_grape.png";  
-      })
-      .attr("width", grapeSize)
-      .attr("height", grapeSize)
-      .attr("x", -grapeSize / 2)
-      .attr("y", -grapeSize / 2)
-      .style("filter", d => d.total
-          ? grapeColorFilter(d.percentage, selectedType)
-          : "brightness(1.08) saturate(0.55)"
-      )
-      .style("opacity", d => {
-        if (!d.total) return 0.22;
-        if (selectedType === "red") {
-          const t = Math.pow(
-            Math.max(0, Math.min(d.percentage / 60, 1)),
-            0.7
-          );
-          return 0.45 + 0.55 * t;
-        }
-        return 1;
-      });
-
-    groups.select(".viz4-percentage")
-      .attr("dy", 5)
-      .attr("fill", "#211b1d")
-      .attr("stroke", "#f5ede4")
-      .attr("stroke-width", 1.5)
-      .attr("stroke-linejoin", "round")
-      .attr("paint-order", "stroke fill")
-      .attr("font-weight", 600)
-      .text(d =>
-        d.total ? `${d.percentage.toFixed(0)}%` : ""
-      );
-
-    // Exact cell information for tooltips
-    groups.attr("data-description", d =>
-      `${currentBins.label}: ${binLabel(d.bin)}\n` +
-      `Quality: ${d.quality}\n` +
-      `Percentage: ${d.percentage.toFixed(1)}%\n` +
-      `Wines in Cell: ${d.count}\n` +
-      `Wines in ${currentBins.label} Range: ${d.total}`
-    );
-  }
-  function changeHeatmapAttribute(newAttribute) {
-    if (!attributeSettings[newAttribute]) return;
-    if (attribute === newAttribute) return;
-
-    attribute = newAttribute;
-    currentBins = makeBinSettings(attribute);
-
-    updateHeatmap();
-
-    d3.select("#viz4-note")
-      .text(
-        `Each column shows the quality-score distribution ` +
-        `within one ${currentBins.label.toLowerCase()} range.`
-      );
-  }
-
-  d3.select("#wine-type-filter4")
-    .on("change", function() {
-      selectedType = this.value;
-      updateHeatmap();
-    });
-
-  const container = document.querySelector(selector);
-
-  container.addEventListener("pointerover", e => {
-    const cell = e.target.closest(".viz4-cell");
-    if (cell) showTooltip(cell);
-  });
-
-  container.addEventListener("pointerout", e => {
-    const cell = e.target.closest(".viz4-cell");
-
-    if (cell && !cell.contains(e.relatedTarget)) {
-      hideTooltip();
-    }
-  });
-
-  updateHeatmap();
-  const viz4Scroller = scrollama();
-  viz4Scroller
-    .setup({
-      step: ".viz4-step",
-      offset: 0.5
-    })
-    .onStepEnter(({ element }) => {
-      const newAttribute = element.dataset.attribute;
-      changeHeatmapAttribute(newAttribute);
-    });
-
-  window.addEventListener("resize", () => {
-    viz4Scroller.resize();
-  });
-}
-
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 async function main() {
@@ -1260,15 +1261,15 @@ async function main() {
   });
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-/* - - - - viz 2 : interactive wine profile - - - - */
-  drawWineProfile("#viz2", data);
+/* - - - - viz 2  - - - - */
+  drawWineScatterPlot("#viz2", data);
 
 /* - - - - - - - - - - - - - - - viz 3 - - - - - - - - - - - - - - */
-  drawWineScatterPlot("#viz3", data);
+  drawWineHeatmap("#viz3", data);
 
 
 /* - - - - - - - - - - - - - - - viz 4 - - - - - - - - - - */
-  drawWineHeatmap("#viz4", data);
+  drawWineProfile("#viz4", data);
 }
 
 /* - - - - - - - - - - - - tool tip - - - - - - - - - - - - */
